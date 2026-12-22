@@ -1,0 +1,502 @@
+{
+  "AAPL": {
+    "price": 342.01,
+    "eps": 8.98,
+    "pe_trailing": 38.0857,
+    "pe_forward": 32.3477,
+    "pb": 44.342,
+    "ev_ebitda": 29.203,
+    "beta": 1.071,
+    "source": "snapshot"
+  },
+  "MSFT": {
+    "price": 458.76,
+    "eps": 19.16,
+    "pe_trailing": 23.9436,
+    "pe_forward": 18.9541,
+    "pb": 7.2416,
+    "ev_ebitda": 16.9,
+    "beta": 1.057,
+    "source": "snapshot"
+  },
+  "NVDA": {
+    "price": 141.44,
+    "eps": 9.31,
+    "pe_trailing": 15.1923,
+    "pe_forward": 8.509,
+    "pb": 12.763,
+    "ev_ebitda": 13.797,
+    "beta": 2.318,
+    "source": "snapshot"
+  },
+  "AVGO": {
+    "price": 399.79,
+    "eps": 9.31,
+    "pe_trailing": 42.942,
+    "pe_forward": 12.9766,
+    "pb": 17.0029,
+    "ev_ebitda": 30.39,
+    "beta": 1.503,
+    "source": "snapshot"
+  },
+  "ORCL": {
+    "price": 120.98,
+    "eps": 5.86,
+    "pe_trailing": 20.6451,
+    "pe_forward": 11.1313,
+    "pb": 4.9784,
+    "ev_ebitda": 13.576,
+    "beta": 1.813,
+    "source": "snapshot"
+  },
+  "CSCO": {
+    "price": 131.5,
+    "eps": 3.76,
+    "pe_trailing": 34.9734,
+    "pe_forward": 21.7379,
+    "pb": 10.0267,
+    "ev_ebitda": 25.8,
+    "beta": 1.014,
+    "source": "snapshot"
+  },
+  "ADBE": {
+    "price": 202.61,
+    "eps": 18.49,
+    "pe_trailing": 10.9578,
+    "pe_forward": 6.577,
+    "pb": 6.4476,
+    "ev_ebitda": 7.743,
+    "beta": 1.394,
+    "source": "snapshot"
+  },
+  "CRM": {
+    "price": 155.35,
+    "eps": 11.22,
+    "pe_trailing": 13.8458,
+    "pe_forward": 9.6471,
+    "pb": 3.0188,
+    "ev_ebitda": 12.112,
+    "beta": 1.271,
+    "source": "snapshot"
+  },
+  "AMD": {
+    "price": 504.94,
+    "eps": 4.68,
+    "pe_trailing": 107.8932,
+    "pe_forward": 28.6237,
+    "pb": 12.1086,
+    "ev_ebitda": 73.731,
+    "beta": 2.573,
+    "source": "snapshot"
+  },
+  "QCOM": {
+    "price": 165.15,
+    "eps": 12.7,
+    "pe_trailing": 13.0039,
+    "pe_forward": 13.6004,
+    "pb": 5.8235,
+    "ev_ebitda": 17.422,
+    "beta": 1.728,
+    "source": "snapshot"
+  },
+  "LLY": {
+    "price": 1314.47,
+    "eps": 30.81,
+    "pe_trailing": 42.6637,
+    "pe_forward": 25.8298,
+    "pb": 29.0896,
+    "ev_ebitda": 26.145,
+    "beta": 0.402,
+    "source": "snapshot"
+  },
+  "UNH": {
+    "price": 348.73,
+    "eps": 17.52,
+    "pe_trailing": 19.9047,
+    "pe_forward": 14.7553,
+    "pb": 3.1853,
+    "ev_ebitda": 12.653,
+    "beta": 0.557,
+    "source": "snapshot"
+  },
+  "JNJ": {
+    "price": 254.43,
+    "eps": 6.59,
+    "pe_trailing": 38.6085,
+    "pe_forward": 22.6259,
+    "pb": 7.512,
+    "ev_ebitda": 18.547,
+    "beta": 0.204,
+    "source": "snapshot"
+  },
+  "MRK": {
+    "price": 136.08,
+    "eps": 0.99,
+    "pe_trailing": 137.4545,
+    "pe_forward": 15.271,
+    "pb": 7.4773,
+    "ev_ebitda": 12.877,
+    "beta": 0.14,
+    "source": "snapshot"
+  },
+  "ABBV": {
+    "price": 287.33,
+    "eps": 5.82,
+    "pe_trailing": 49.3694,
+    "pe_forward": 17.7106,
+    "pb": -110.8099,
+    "ev_ebitda": 18.162,
+    "beta": 0.199,
+    "source": "snapshot"
+  },
+  "TMO": {
+    "price": 721.57,
+    "eps": 18.96,
+    "pe_trailing": 38.0575,
+    "pe_forward": 25.9715,
+    "pb": 4.8822,
+    "ev_ebitda": 24.958,
+    "beta": 0.841,
+    "source": "snapshot"
+  },
+  "AMGN": {
+    "price": 470.13,
+    "eps": 17.25,
+    "pe_trailing": 27.2539,
+    "pe_forward": 18.6693,
+    "pb": 17.718,
+    "ev_ebitda": 16.738,
+    "beta": 0.417,
+    "source": "snapshot"
+  },
+  "PFE": {
+    "price": 26.11,
+    "eps": 0.7,
+    "pe_trailing": 37.3,
+    "pe_forward": 9.0682,
+    "pb": 1.6722,
+    "ev_ebitda": 7.95,
+    "beta": 0.312,
+    "source": "snapshot"
+  },
+  "ISRG": {
+    "price": 429.9,
+    "eps": 8.27,
+    "pe_trailing": 51.9831,
+    "pe_forward": 34.4799,
+    "pb": 9.3207,
+    "ev_ebitda": 32.458,
+    "beta": 1.426,
+    "source": "snapshot"
+  },
+  "GILD": {
+    "price": 155.66,
+    "eps": -3.17,
+    "pe_trailing": null,
+    "pe_forward": 15.371,
+    "pb": 14.8135,
+    "ev_ebitda": 14.411,
+    "beta": 0.364,
+    "source": "snapshot"
+  },
+  "JPM": {
+    "price": 305.93,
+    "eps": 23.84,
+    "pe_trailing": 12.8326,
+    "pe_forward": 11.9497,
+    "pb": 2.3124,
+    "ev_ebitda": null,
+    "beta": 1.026,
+    "source": "snapshot"
+  },
+  "BAC": {
+    "price": 46.9,
+    "eps": 4.26,
+    "pe_trailing": 11.0094,
+    "pe_forward": 9.1047,
+    "pb": 1.1948,
+    "ev_ebitda": null,
+    "beta": 1.187,
+    "source": "snapshot"
+  },
+  "WFC": {
+    "price": 78.25,
+    "eps": 7.13,
+    "pe_trailing": 10.9748,
+    "pe_forward": 9.7932,
+    "pb": 1.4804,
+    "ev_ebitda": null,
+    "beta": 0.917,
+    "source": "snapshot"
+  },
+  "MS": {
+    "price": 168.4,
+    "eps": 12.61,
+    "pe_trailing": 13.3545,
+    "pe_forward": 12.3614,
+    "pb": 2.4551,
+    "ev_ebitda": null,
+    "beta": 1.231,
+    "source": "snapshot"
+  },
+  "GS": {
+    "price": 820.7,
+    "eps": 69.55,
+    "pe_trailing": 11.8001,
+    "pe_forward": 11.0636,
+    "pb": 2.2367,
+    "ev_ebitda": null,
+    "beta": 1.285,
+    "source": "snapshot"
+  },
+  "BRK-B": {
+    "price": 577.74,
+    "eps": 35.73,
+    "pe_trailing": 16.1696,
+    "pe_forward": 25.321,
+    "pb": 0.0011,
+    "ev_ebitda": -2.04,
+    "beta": 0.549,
+    "source": "snapshot"
+  },
+  "AXP": {
+    "price": 299.53,
+    "eps": 17.75,
+    "pe_trailing": 16.8749,
+    "pe_forward": 14.8245,
+    "pb": 5.6145,
+    "ev_ebitda": null,
+    "beta": 1.072,
+    "source": "snapshot"
+  },
+  "BLK": {
+    "price": 1117.8,
+    "eps": 43.92,
+    "pe_trailing": 25.4508,
+    "pe_forward": 17.3974,
+    "pb": 2.9729,
+    "ev_ebitda": 15.086,
+    "beta": 1.361,
+    "source": "snapshot"
+  },
+  "C": {
+    "price": 110.65,
+    "eps": 10.49,
+    "pe_trailing": 10.5481,
+    "pe_forward": 8.4233,
+    "pb": 0.9571,
+    "ev_ebitda": null,
+    "beta": 1.159,
+    "source": "snapshot"
+  },
+  "SCHW": {
+    "price": 94.04,
+    "eps": 5.85,
+    "pe_trailing": 16.0752,
+    "pe_forward": 12.1667,
+    "pb": 3.5873,
+    "ev_ebitda": null,
+    "beta": 0.723,
+    "source": "snapshot"
+  },
+  "AMZN": {
+    "price": 269.62,
+    "eps": 12.37,
+    "pe_trailing": 21.7963,
+    "pe_forward": 24.6648,
+    "pb": 4.7504,
+    "ev_ebitda": 16.907,
+    "beta": 1.46,
+    "source": "snapshot"
+  },
+  "TSLA": {
+    "price": 391.54,
+    "eps": 0.9,
+    "pe_trailing": 435.0445,
+    "pe_forward": 180.8507,
+    "pb": 17.334,
+    "ev_ebitda": 148.539,
+    "beta": 1.713,
+    "source": "snapshot"
+  },
+  "HD": {
+    "price": 327.56,
+    "eps": 14.4,
+    "pe_trailing": 22.7472,
+    "pe_forward": 20.9103,
+    "pb": 18.0275,
+    "ev_ebitda": 15.619,
+    "beta": 0.907,
+    "source": "snapshot"
+  },
+  "NKE": {
+    "price": 32.39,
+    "eps": 1.78,
+    "pe_trailing": 18.1966,
+    "pe_forward": 25.1594,
+    "pb": 3.0957,
+    "ev_ebitda": 10.794,
+    "beta": 1.031,
+    "source": "snapshot"
+  },
+  "MCD": {
+    "price": 281.54,
+    "eps": 12.64,
+    "pe_trailing": 22.2737,
+    "pe_forward": 20.6673,
+    "pb": -579.3004,
+    "ev_ebitda": 16.72,
+    "beta": 0.399,
+    "source": "snapshot"
+  },
+  "LOW": {
+    "price": 215.68,
+    "eps": 11.92,
+    "pe_trailing": 18.094,
+    "pe_forward": 17.0959,
+    "pb": -18.8829,
+    "ev_ebitda": 12.536,
+    "beta": 0.756,
+    "source": "snapshot"
+  },
+  "SBUX": {
+    "price": 103.44,
+    "eps": 2.26,
+    "pe_trailing": 45.7699,
+    "pe_forward": 27.7542,
+    "pb": -15.3768,
+    "ev_ebitda": 23.758,
+    "beta": 0.981,
+    "source": "snapshot"
+  },
+  "TJX": {
+    "price": 136.33,
+    "eps": 5.51,
+    "pe_trailing": 24.7423,
+    "pe_forward": 23.9248,
+    "pb": 13.9027,
+    "ev_ebitda": 17.647,
+    "beta": 0.588,
+    "source": "snapshot"
+  },
+  "BKNG": {
+    "price": 151.25,
+    "eps": 9.22,
+    "pe_trailing": 16.4046,
+    "pe_forward": 12.3654,
+    "pb": -10.8423,
+    "ev_ebitda": 11.948,
+    "beta": 1.138,
+    "source": "snapshot"
+  },
+  "CMG": {
+    "price": 36.08,
+    "eps": 1.07,
+    "pe_trailing": 33.7196,
+    "pe_forward": 27.1914,
+    "pb": 18.5884,
+    "ev_ebitda": 22.261,
+    "beta": 0.918,
+    "source": "snapshot"
+  },
+  "CAT": {
+    "price": 581.44,
+    "eps": 25.48,
+    "pe_trailing": 22.8195,
+    "pe_forward": 18.0628,
+    "pb": 12.3848,
+    "ev_ebitda": 17.945,
+    "beta": 1.654,
+    "source": "snapshot"
+  },
+  "GE": {
+    "price": 349.22,
+    "eps": 8.75,
+    "pe_trailing": 39.9109,
+    "pe_forward": 37.4452,
+    "pb": 20.5957,
+    "ev_ebitda": 32.015,
+    "beta": 1.365,
+    "source": "snapshot"
+  },
+  "UNP": {
+    "price": 282.65,
+    "eps": 12.82,
+    "pe_trailing": 22.0476,
+    "pe_forward": 19.5578,
+    "pb": 7.6283,
+    "ev_ebitda": 14.757,
+    "beta": 0.842,
+    "source": "snapshot"
+  },
+  "HON": {
+    "price": 229.6,
+    "eps": 20.75,
+    "pe_trailing": 11.0651,
+    "pe_forward": 23.2518,
+    "pb": 3.2505,
+    "ev_ebitda": 9.332,
+    "beta": 0.849,
+    "source": "snapshot"
+  },
+  "ETN": {
+    "price": 337.04,
+    "eps": 10.01,
+    "pe_trailing": 33.6703,
+    "pe_forward": 20.6013,
+    "pb": 6.2424,
+    "ev_ebitda": 21.407,
+    "beta": 1.165,
+    "source": "snapshot"
+  },
+  "XOM": {
+    "price": 155.9,
+    "eps": 10.09,
+    "pe_trailing": 15.4509,
+    "pe_forward": 12.7975,
+    "pb": 2.3927,
+    "ev_ebitda": 8.527,
+    "beta": 0.193,
+    "source": "snapshot"
+  },
+  "CVX": {
+    "price": 204.29,
+    "eps": 13.62,
+    "pe_trailing": 14.9993,
+    "pe_forward": 12.5694,
+    "pb": 2.0513,
+    "ev_ebitda": 7.316,
+    "beta": 0.486,
+    "source": "snapshot"
+  },
+  "COP": {
+    "price": 132.37,
+    "eps": 9.49,
+    "pe_trailing": 13.9484,
+    "pe_forward": 11.9559,
+    "pb": 2.3716,
+    "ev_ebitda": 5.693,
+    "beta": 0.2,
+    "source": "snapshot"
+  },
+  "SLB": {
+    "price": 45.76,
+    "eps": 2.13,
+    "pe_trailing": 21.4836,
+    "pe_forward": 14.9298,
+    "pb": 2.5928,
+    "ev_ebitda": 10.548,
+    "beta": 0.814,
+    "source": "snapshot"
+  },
+  "EOG": {
+    "price": 143.57,
+    "eps": 15.49,
+    "pe_trailing": 9.2686,
+    "pe_forward": 8.4399,
+    "pb": 2.2551,
+    "ev_ebitda": 4.791,
+    "beta": 0.299,
+    "source": "snapshot"
+  }
+}
