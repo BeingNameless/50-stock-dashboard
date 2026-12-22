@@ -1,5 +1,7 @@
 import os
 import re
+import time
+import requests
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -20,6 +22,8 @@ st.set_page_config(
 )
 
 sns.set_theme(style="darkgrid")
+
+FMP_BASE = "https://financialmodelingprep.com/stable"
 
 # -------------------------------------------------------------
 # SENTIMENT & SECTOR CONFIG
@@ -103,16 +107,120 @@ def _clip_sym(x: float, limit: float = 1.0) -> float:
     return float(np.clip(x, -limit, limit))
 
 
-def _resolve_fred_key(ui_key: str) -> str | None:
+def _resolve_secret(ui_key: str, secret_name: str) -> str | None:
     if ui_key and ui_key.strip():
         return ui_key.strip()
-    env_key = os.getenv("FRED_API_KEY")
-    if env_key:
-        return env_key
+    env_key = os.getenv(secret_name)
+    if env_key and env_key.strip():
+        return env_key.strip()
     try:
-        return st.secrets.get("FRED_API_KEY")
+        val = st.secrets.get(secret_name)
+        return str(val).strip() if val else None
     except Exception:
         return None
+
+
+def _resolve_fred_key(ui_key: str) -> str | None:
+    return _resolve_secret(ui_key, "FRED_API_KEY")
+
+
+def _resolve_fmp_key(ui_key: str) -> str | None:
+    return _resolve_secret(ui_key, "FMP_API_KEY")
+
+
+def _fmp_get(endpoint: str, symbol: str, api_key: str) -> dict:
+    fmp_symbol = symbol.replace("-", ".")
+    url = f"{FMP_BASE}/{endpoint}"
+    params = {"symbol": fmp_symbol, "apikey": api_key}
+    try:
+        resp = requests.get(url, params=params, timeout=12)
+        if resp.status_code == 429:
+            time.sleep(1.0)
+            resp = requests.get(url, params=params, timeout=12)
+        if resp.status_code != 200:
+            return {}
+        data = resp.json()
+        if isinstance(data, list) and data:
+            return data[0]
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+@st.cache_data(ttl=43200, show_spinner=False)
+def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None) -> dict:
+    record = {
+        "ticker": ticker,
+        "price": np.nan,
+        "eps": np.nan,
+        "pe_trailing": np.nan,
+        "pe_forward": np.nan,
+        "pb": np.nan,
+        "ev_ebitda": np.nan,
+        "beta": np.nan,
+        "source": "none",
+    }
+
+    if fmp_key:
+        profile = _fmp_get("profile", ticker, fmp_key)
+        quote = _fmp_get("quote", ticker, fmp_key)
+        ratios = _fmp_get("ratios", ticker, fmp_key)
+        ev = _fmp_get("enterprise-values", ticker, fmp_key)
+
+        price = _safe_float(quote.get("price"))
+        if np.isnan(price):
+            price = _safe_float(profile.get("price"))
+        beta = _safe_float(profile.get("beta"))
+        pe_trailing = _safe_float(quote.get("pe"))
+        if np.isnan(pe_trailing):
+            pe_trailing = _safe_float(ratios.get("priceToEarningsRatio"))
+        pb = _safe_float(ratios.get("priceToBookRatio"))
+
+        eps_val = _safe_float(quote.get("eps"))
+        if np.isnan(eps_val) and not np.isnan(price) and not np.isnan(pe_trailing) and pe_trailing > 0:
+            eps_val = price / pe_trailing
+
+        ebitda = _safe_float(ev.get("ebitda"))
+        ev_val = _safe_float(ev.get("enterpriseValue"))
+        ev_ebitda = (ev_val / ebitda) if (not np.isnan(ev_val) and not np.isnan(ebitda) and ebitda > 0) else np.nan
+
+        record.update({
+            "price": price,
+            "eps": eps_val,
+            "pe_trailing": pe_trailing,
+            "pb": pb,
+            "ev_ebitda": ev_ebitda,
+            "beta": beta,
+        })
+        if any(not np.isnan(record[k]) for k in ("price", "eps", "pb", "ev_ebitda")):
+            record["source"] = "fmp"
+
+    if any(np.isnan(record[k]) for k in ("price", "eps", "pb")):
+        try:
+            stock = yf.Ticker(ticker)
+            info = stock.info or {}
+            if np.isnan(record["price"]):
+                record["price"] = _safe_float(info.get("currentPrice", info.get("regularMarketPrice")))
+            if np.isnan(record["eps"]):
+                record["eps"] = _safe_float(info.get("trailingEps"))
+            if np.isnan(record["pb"]):
+                record["pb"] = _safe_float(info.get("priceToBook"))
+            if np.isnan(record["ev_ebitda"]):
+                record["ev_ebitda"] = _safe_float(info.get("enterpriseToEbitda"))
+            if np.isnan(record["beta"]):
+                record["beta"] = _safe_float(info.get("beta"))
+            if np.isnan(record["pe_trailing"]):
+                record["pe_trailing"] = _safe_float(info.get("trailingPE"))
+            record["pe_forward"] = _safe_float(info.get("forwardPE"))
+            if record["source"] == "none" and any(not np.isnan(record[k]) for k in ("price", "eps", "pb", "ev_ebitda")):
+                record["source"] = "yfinance"
+        except Exception:
+            pass
+
+    if not np.isnan(record["beta"]):
+        record["beta"] = float(np.clip(record["beta"], 0.35, 2.20))
+
+    return record
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -322,35 +430,42 @@ def compute_cfa_fundamental_score(info: dict, sector: str, pe_anchor: float) -> 
 
 
 @st.cache_data(ttl=900, show_spinner=False)
-def build_portfolio_table(macro: dict, erp: float = 0.045) -> pd.DataFrame:
+def build_portfolio_table(macro: dict, erp: float = 0.045, fmp_key: str | None = None) -> pd.DataFrame:
     rf_pct = macro.get("rate_level_pct", 4.25)
     rows = []
 
     for sector, tickers in SECTOR_UNIVERSE.items():
         prof = SECTOR_PROFILES[sector]
         for ticker in tickers:
+            rec = fetch_ticker_fundamentals(ticker, fmp_key)
             stock = yf.Ticker(ticker)
-            try:
-                info = stock.info or {}
-            except Exception:
-                info = {}
 
-            price = _safe_float(info.get("currentPrice", info.get("regularMarketPrice")))
+            price = rec["price"]
             if np.isnan(price) or price <= 0:
                 try:
-                    price = _safe_float(stock.fast_info.get("lastPrice"), 0.0)
+                    hist = stock.history(period="5d")
+                    if not hist.empty:
+                        price = _safe_float(hist["Close"].iloc[-1], 0.0)
+                    else:
+                        price = 0.0
                 except Exception:
                     price = 0.0
-            if price <= 0:
-                hist = stock.history(period="5d")
-                if not hist.empty:
-                    price = _safe_float(hist["Close"].iloc[-1], 0.0)
 
-            pe_anchor = compute_company_pe_anchor(info, sector)
-            macro_beta = compute_company_macro_beta(info, sector)
+            info_proxy = {
+                "currentPrice": price,
+                "trailingEps": rec["eps"],
+                "priceToBook": rec["pb"],
+                "enterpriseToEbitda": rec["ev_ebitda"],
+                "trailingPE": rec["pe_trailing"],
+                "forwardPE": rec["pe_forward"],
+                "beta": rec["beta"],
+            }
+
+            pe_anchor = compute_company_pe_anchor(info_proxy, sector)
+            macro_beta = compute_company_macro_beta(info_proxy, sector)
             ke_pct = round((max(rf_pct, 0.5) / 100.0 + macro_beta * erp) * 100.0, 2)
 
-            fund = compute_cfa_fundamental_score(info, sector, pe_anchor)
+            fund = compute_cfa_fundamental_score(info_proxy, sector, pe_anchor)
             news_score, news_conf, news_n = score_news_rational(stock, ticker)
 
             rates_comp = macro.get("rates_composite", 0.0)
@@ -518,6 +633,7 @@ st.title("CFA 50-Stock Valuation & Macro Dashboard")
 with st.sidebar:
     st.header("Controls")
     fred_input = st.text_input("FRED API Key (optional)", type="password")
+    fmp_input = st.text_input("FMP API Key (optional)", type="password")
     erp = st.slider("Equity Risk Premium (ERP)", min_value=0.02, max_value=0.08, value=0.045, step=0.005)
     selected_sectors = st.multiselect(
         "Filter Table Sectors",
@@ -529,10 +645,11 @@ with st.sidebar:
         st.rerun()
 
 fred_key = _resolve_fred_key(fred_input)
+fmp_key = _resolve_fmp_key(fmp_input)
 
 with st.spinner("Fetching FRED macro regime & 50-stock valuations..."):
     macro_regime = fetch_macro_regime(fred_key)
-    df_final = build_portfolio_table(macro_regime, erp=erp)
+    df_final = build_portfolio_table(macro_regime, erp=erp, fmp_key=fmp_key)
 
 m1, m2, m3, m4, m5 = st.columns(5)
 m1.metric("Macro Score", f"{macro_regime['macro_score']:+.3f}", macro_regime["source"].upper())
@@ -554,7 +671,7 @@ st.dataframe(
         "Composite": "{:+.3f}", "Upside/Downside (%)": "{:+.2f}%",
         "Ke (%)": "{:.2f}%",
     }),
-    use_container_width=True,
+    width="stretch",
     height=520,
 )
 
@@ -572,7 +689,7 @@ graph_names = [
 b_cols = st.columns(4)
 for col, name in zip(b_cols, graph_names):
     btn_type = "primary" if st.session_state.active_graph == name else "secondary"
-    if col.button(name, use_container_width=True, type=btn_type):
+    if col.button(name, width="stretch", type=btn_type):
         st.session_state.active_graph = name
 
 # Precompute shared chart datasets from full 50-stock df_final
@@ -612,5 +729,5 @@ elif choice == "Top 2 Per Sector":
 else:
     fig = render_graph_4(drivers_top10, drivers_top2)
 
-st.pyplot(fig, use_container_width=True)
+st.pyplot(fig, width="stretch")
 plt.close(fig)
