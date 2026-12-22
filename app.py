@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import os
 import re
 import time
@@ -24,6 +26,7 @@ st.set_page_config(
 sns.set_theme(style="darkgrid")
 
 FMP_BASE = "https://financialmodelingprep.com/stable"
+SNAPSHOT_PATH = Path(__file__).with_name("fundamentals_snapshot.json")
 
 # -------------------------------------------------------------
 # SENTIMENT & SECTOR CONFIG
@@ -147,30 +150,44 @@ def _fmp_get(endpoint: str, symbol: str, api_key: str) -> dict:
         return {}
 
 
-@st.cache_data(ttl=43200, show_spinner=False)
-def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None) -> dict:
+@st.cache_data(show_spinner=False)
+def load_fundamentals_snapshot() -> dict:
+    if not SNAPSHOT_PATH.exists():
+        return {}
+    try:
+        with open(SNAPSHOT_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None, snapshot_only: bool = False) -> dict:
+    snap = load_fundamentals_snapshot().get(ticker, {})
     record = {
         "ticker": ticker,
-        "price": np.nan,
-        "eps": np.nan,
-        "pe_trailing": np.nan,
-        "pe_forward": np.nan,
-        "pb": np.nan,
-        "ev_ebitda": np.nan,
-        "beta": np.nan,
-        "source": "none",
+        "price": _safe_float(snap.get("price")),
+        "eps": _safe_float(snap.get("eps")),
+        "pe_trailing": _safe_float(snap.get("pe_trailing")),
+        "pe_forward": _safe_float(snap.get("pe_forward")),
+        "pb": _safe_float(snap.get("pb")),
+        "ev_ebitda": _safe_float(snap.get("ev_ebitda")),
+        "beta": _safe_float(snap.get("beta")),
+        "source": "snapshot" if snap else "none",
     }
 
+    if snapshot_only:
+        if not np.isnan(record["beta"]):
+            record["beta"] = float(np.clip(record["beta"], 0.35, 2.20))
+        return record
+
     if fmp_key:
-        profile = _fmp_get("profile", ticker, fmp_key)
         quote = _fmp_get("quote", ticker, fmp_key)
         ratios = _fmp_get("ratios", ticker, fmp_key)
-        ev = _fmp_get("enterprise-values", ticker, fmp_key)
+        time.sleep(0.15)
 
         price = _safe_float(quote.get("price"))
-        if np.isnan(price):
-            price = _safe_float(profile.get("price"))
-        beta = _safe_float(profile.get("beta"))
         pe_trailing = _safe_float(quote.get("pe"))
         if np.isnan(pe_trailing):
             pe_trailing = _safe_float(ratios.get("priceToEarningsRatio"))
@@ -180,19 +197,15 @@ def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None) -> dict:
         if np.isnan(eps_val) and not np.isnan(price) and not np.isnan(pe_trailing) and pe_trailing > 0:
             eps_val = price / pe_trailing
 
-        ebitda = _safe_float(ev.get("ebitda"))
-        ev_val = _safe_float(ev.get("enterpriseValue"))
-        ev_ebitda = (ev_val / ebitda) if (not np.isnan(ev_val) and not np.isnan(ebitda) and ebitda > 0) else np.nan
-
-        record.update({
-            "price": price,
-            "eps": eps_val,
-            "pe_trailing": pe_trailing,
-            "pb": pb,
-            "ev_ebitda": ev_ebitda,
-            "beta": beta,
-        })
-        if any(not np.isnan(record[k]) for k in ("price", "eps", "pb", "ev_ebitda")):
+        if not np.isnan(price):
+            record["price"] = price
+        if not np.isnan(eps_val):
+            record["eps"] = eps_val
+        if not np.isnan(pe_trailing):
+            record["pe_trailing"] = pe_trailing
+        if not np.isnan(pb):
+            record["pb"] = pb
+        if any(not np.isnan(x) for x in (price, eps_val, pb)):
             record["source"] = "fmp"
 
     if any(np.isnan(record[k]) for k in ("price", "eps", "pb")):
@@ -211,7 +224,8 @@ def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None) -> dict:
                 record["beta"] = _safe_float(info.get("beta"))
             if np.isnan(record["pe_trailing"]):
                 record["pe_trailing"] = _safe_float(info.get("trailingPE"))
-            record["pe_forward"] = _safe_float(info.get("forwardPE"))
+            if np.isnan(record["pe_forward"]):
+                record["pe_forward"] = _safe_float(info.get("forwardPE"))
             if record["source"] == "none" and any(not np.isnan(record[k]) for k in ("price", "eps", "pb", "ev_ebitda")):
                 record["source"] = "yfinance"
         except Exception:
@@ -296,12 +310,13 @@ def fetch_macro_regime(api_key: str | None) -> dict:
         return fallback
 
 
-def score_news_rational(stock: yf.Ticker, ticker_symbol: str, max_items: int = 12):
+def score_news_rational(stock: yf.Ticker | None, ticker_symbol: str, max_items: int = 12):
     raw_news = []
-    try:
-        raw_news = stock.news or []
-    except Exception:
-        raw_news = []
+    if stock is not None:
+        try:
+            raw_news = stock.news or []
+        except Exception:
+            raw_news = []
 
     if not raw_news:
         try:
@@ -430,26 +445,30 @@ def compute_cfa_fundamental_score(info: dict, sector: str, pe_anchor: float) -> 
 
 
 @st.cache_data(ttl=900, show_spinner=False)
-def build_portfolio_table(macro: dict, erp: float = 0.045, fmp_key: str | None = None) -> pd.DataFrame:
+def build_portfolio_table(
+    macro: dict,
+    erp: float = 0.045,
+    fmp_key: str | None = None,
+    snapshot_only: bool = False,
+) -> pd.DataFrame:
     rf_pct = macro.get("rate_level_pct", 4.25)
     rows = []
 
     for sector, tickers in SECTOR_UNIVERSE.items():
         prof = SECTOR_PROFILES[sector]
         for ticker in tickers:
-            rec = fetch_ticker_fundamentals(ticker, fmp_key)
-            stock = yf.Ticker(ticker)
+            rec = fetch_ticker_fundamentals(ticker, fmp_key, snapshot_only=snapshot_only)
 
             price = rec["price"]
-            if np.isnan(price) or price <= 0:
+            stock = None if snapshot_only else yf.Ticker(ticker)
+            if (np.isnan(price) or price <= 0) and stock is not None:
                 try:
                     hist = stock.history(period="5d")
-                    if not hist.empty:
-                        price = _safe_float(hist["Close"].iloc[-1], 0.0)
-                    else:
-                        price = 0.0
+                    price = _safe_float(hist["Close"].iloc[-1], 0.0) if not hist.empty else 0.0
                 except Exception:
                     price = 0.0
+            if np.isnan(price):
+                price = 0.0
 
             info_proxy = {
                 "currentPrice": price,
@@ -466,7 +485,7 @@ def build_portfolio_table(macro: dict, erp: float = 0.045, fmp_key: str | None =
             ke_pct = round((max(rf_pct, 0.5) / 100.0 + macro_beta * erp) * 100.0, 2)
 
             fund = compute_cfa_fundamental_score(info_proxy, sector, pe_anchor)
-            news_score, news_conf, news_n = score_news_rational(stock, ticker)
+            news_score, news_conf, news_n = (0.0, 0.0, 0) if snapshot_only else score_news_rational(stock, ticker)
 
             rates_comp = macro.get("rates_composite", 0.0)
             curve_sig = macro.get("curve_signal", 0.0)
@@ -634,6 +653,11 @@ with st.sidebar:
     st.header("Controls")
     fred_input = st.text_input("FRED API Key (optional)", type="password")
     fmp_input = st.text_input("FMP API Key (optional)", type="password")
+    snapshot_only = st.toggle(
+        "Use cached/snapshot only",
+        value=True,
+        help="Skips FMP and Yahoo calls so filtering sectors or switching charts never burns API quota.",
+    )
     erp = st.slider("Equity Risk Premium (ERP)", min_value=0.02, max_value=0.08, value=0.045, step=0.005)
     selected_sectors = st.multiselect(
         "Filter Table Sectors",
@@ -649,7 +673,10 @@ fmp_key = _resolve_fmp_key(fmp_input)
 
 with st.spinner("Fetching FRED macro regime & 50-stock valuations..."):
     macro_regime = fetch_macro_regime(fred_key)
-    df_final = build_portfolio_table(macro_regime, erp=erp, fmp_key=fmp_key)
+    df_final = build_portfolio_table(macro_regime, erp=erp, fmp_key=fmp_key, snapshot_only=snapshot_only)
+
+if snapshot_only and not SNAPSHOT_PATH.exists():
+    st.warning("`fundamentals_snapshot.json` was not found in the repo; toggle off **Use cached/snapshot only** or upload the snapshot file.")
 
 m1, m2, m3, m4, m5 = st.columns(5)
 m1.metric("Macro Score", f"{macro_regime['macro_score']:+.3f}", macro_regime["source"].upper())
