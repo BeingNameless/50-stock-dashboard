@@ -1,12 +1,13 @@
 import json
-from pathlib import Path
 import os
 import re
 import time
-import requests
+from pathlib import Path
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
+import requests
 import seaborn as sns
 import streamlit as st
 import yfinance as yf
@@ -27,6 +28,17 @@ sns.set_theme(style="darkgrid")
 
 FMP_BASE = "https://financialmodelingprep.com/stable"
 SNAPSHOT_PATH = Path(__file__).with_name("fundamentals_snapshot.json")
+
+RATIO_KEYS = (
+    "currentRatio",
+    "quickRatio",
+    "debtToEquity",
+    "revenueGrowth",
+    "returnOnAssets",
+    "operatingMargins",
+    "returnOnEquity",
+    "profitMargins",
+)
 
 # -------------------------------------------------------------
 # SENTIMENT & SECTOR CONFIG
@@ -163,7 +175,7 @@ def load_fundamentals_snapshot() -> dict:
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
-def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None, snapshot_only: bool = False) -> dict:
+def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None, snapshot_only: bool = True) -> dict:
     snap = load_fundamentals_snapshot().get(ticker, {})
     record = {
         "ticker": ticker,
@@ -174,8 +186,13 @@ def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None, snapshot_only: b
         "pb": _safe_float(snap.get("pb")),
         "ev_ebitda": _safe_float(snap.get("ev_ebitda")),
         "beta": _safe_float(snap.get("beta")),
-        "source": "snapshot" if snap else "none",
+        "news_score": _safe_float(snap.get("news_score"), 0.0),
+        "news_conf": _safe_float(snap.get("news_conf"), 0.0),
+        "news_count": int(_safe_float(snap.get("news_count"), 0.0)),
+        "source": snap.get("source", "snapshot") if snap else "none",
     }
+    for key in RATIO_KEYS:
+        record[key] = _safe_float(snap.get(key))
 
     if snapshot_only:
         if not np.isnan(record["beta"]):
@@ -226,6 +243,9 @@ def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None, snapshot_only: b
                 record["pe_trailing"] = _safe_float(info.get("trailingPE"))
             if np.isnan(record["pe_forward"]):
                 record["pe_forward"] = _safe_float(info.get("forwardPE"))
+            for key in RATIO_KEYS:
+                if np.isnan(record[key]):
+                    record[key] = _safe_float(info.get(key))
             if record["source"] == "none" and any(not np.isnan(record[k]) for k in ("price", "eps", "pb", "ev_ebitda")):
                 record["source"] = "yfinance"
         except Exception:
@@ -310,28 +330,21 @@ def fetch_macro_regime(api_key: str | None) -> dict:
         return fallback
 
 
-def score_news_rational(stock: yf.Ticker | None, ticker_symbol: str, max_items: int = 12):
-    raw_news = []
-    if stock is not None:
-        try:
-            raw_news = stock.news or []
-        except Exception:
-            raw_news = []
-
-    if not raw_news:
-        try:
-            search_res = yf.Search(ticker_symbol, news_count=max_items)
-            raw_news = getattr(search_res, "news", None) or []
-        except Exception:
-            raw_news = []
+def score_news_rss(ticker_symbol: str, max_items: int = 10):
+    url = f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={ticker_symbol}&region=US&lang=en-US"
+    titles = []
+    try:
+        resp = requests.get(url, timeout=8)
+        if resp.status_code == 200:
+            titles = re.findall(r"<title><!\[CDATA\[(.*?)\]\]></title>|<title>(.*?)</title>", resp.text)
+    except Exception:
+        titles = []
 
     seen, scores = set(), []
-    for item in raw_news:
-        if not isinstance(item, dict):
-            continue
-        content = item.get("content") if isinstance(item.get("content"), dict) else item
-        title = str(content.get("title") or item.get("title") or "").strip()
-        if not title:
+    for pair in titles:
+        raw = pair[0] or pair[1]
+        title = re.sub(r"<[^>]+>", "", str(raw)).strip()
+        if not title or "yahoo finance" in title.lower():
             continue
         norm = " ".join(re.sub(r"[^a-z0-9 ]+", "", title.lower()).split()[:10])
         if norm in seen:
@@ -449,7 +462,8 @@ def build_portfolio_table(
     macro: dict,
     erp: float = 0.045,
     fmp_key: str | None = None,
-    snapshot_only: bool = False,
+    snapshot_only: bool = True,
+    fetch_news: bool = False,
 ) -> pd.DataFrame:
     rf_pct = macro.get("rate_level_pct", 4.25)
     rows = []
@@ -460,13 +474,6 @@ def build_portfolio_table(
             rec = fetch_ticker_fundamentals(ticker, fmp_key, snapshot_only=snapshot_only)
 
             price = rec["price"]
-            stock = None if snapshot_only else yf.Ticker(ticker)
-            if (np.isnan(price) or price <= 0) and stock is not None:
-                try:
-                    hist = stock.history(period="5d")
-                    price = _safe_float(hist["Close"].iloc[-1], 0.0) if not hist.empty else 0.0
-                except Exception:
-                    price = 0.0
             if np.isnan(price):
                 price = 0.0
 
@@ -479,13 +486,21 @@ def build_portfolio_table(
                 "forwardPE": rec["pe_forward"],
                 "beta": rec["beta"],
             }
+            for key in RATIO_KEYS:
+                info_proxy[key] = rec[key]
 
             pe_anchor = compute_company_pe_anchor(info_proxy, sector)
             macro_beta = compute_company_macro_beta(info_proxy, sector)
             ke_pct = round((max(rf_pct, 0.5) / 100.0 + macro_beta * erp) * 100.0, 2)
 
             fund = compute_cfa_fundamental_score(info_proxy, sector, pe_anchor)
-            news_score, news_conf, news_n = (0.0, 0.0, 0) if snapshot_only else score_news_rational(stock, ticker)
+
+            if fetch_news and not snapshot_only:
+                news_score, news_conf, news_n = score_news_rss(ticker)
+                if news_n == 0 and rec["news_count"] > 0:
+                    news_score, news_conf, news_n = rec["news_score"], rec["news_conf"], rec["news_count"]
+            else:
+                news_score, news_conf, news_n = rec["news_score"], rec["news_conf"], rec["news_count"]
 
             rates_comp = macro.get("rates_composite", 0.0)
             curve_sig = macro.get("curve_signal", 0.0)
@@ -656,7 +671,12 @@ with st.sidebar:
     snapshot_only = st.toggle(
         "Use cached/snapshot only",
         value=True,
-        help="Skips FMP and Yahoo calls so filtering sectors or switching charts never burns API quota.",
+        help="Reads daily GitHub Action snapshot (SEC EDGAR + Google News RSS) with zero live API calls.",
+    )
+    fetch_news = st.toggle(
+        "Live RSS headlines (only when snapshot OFF)",
+        value=False,
+        help="When snapshot-only is OFF, optionally fetches Yahoo RSS headlines live.",
     )
     erp = st.slider("Equity Risk Premium (ERP)", min_value=0.02, max_value=0.08, value=0.045, step=0.005)
     selected_sectors = st.multiselect(
@@ -673,10 +693,16 @@ fmp_key = _resolve_fmp_key(fmp_input)
 
 with st.spinner("Fetching FRED macro regime & 50-stock valuations..."):
     macro_regime = fetch_macro_regime(fred_key)
-    df_final = build_portfolio_table(macro_regime, erp=erp, fmp_key=fmp_key, snapshot_only=snapshot_only)
+    df_final = build_portfolio_table(
+        macro_regime,
+        erp=erp,
+        fmp_key=fmp_key,
+        snapshot_only=snapshot_only,
+        fetch_news=fetch_news,
+    )
 
 if snapshot_only and not SNAPSHOT_PATH.exists():
-    st.warning("`fundamentals_snapshot.json` was not found in the repo; toggle off **Use cached/snapshot only** or upload the snapshot file.")
+    st.warning("`fundamentals_snapshot.json` was not found in the repo. Run the GitHub Action once first.")
 
 m1, m2, m3, m4, m5 = st.columns(5)
 m1.metric("Macro Score", f"{macro_regime['macro_score']:+.3f}", macro_regime["source"].upper())
@@ -719,7 +745,6 @@ for col, name in zip(b_cols, graph_names):
     if col.button(name, width="stretch", type=btn_type):
         st.session_state.active_graph = name
 
-# Precompute shared chart datasets from full 50-stock df_final
 top_10_overall = df_final.nlargest(10, "Upside/Downside (%)").copy()
 top2_per_sector = (
     df_final.sort_values(["Sector", "Upside/Downside (%)"], ascending=[True, False])
