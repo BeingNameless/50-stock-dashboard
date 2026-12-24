@@ -1,9 +1,13 @@
+import csv
+import datetime as dt
 import json
 import os
 import re
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+from pathlib import Path
+
 import numpy as np
 import requests
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
@@ -48,12 +52,20 @@ RSS_HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; CFA50DashboardBot/1.0)",
 }
 
+SNAPSHOT_FILE = Path("fundamentals_snapshot.json")
+HISTORY_FILE = Path("history.csv")
 
-def load_existing():
+
+def load_existing() -> dict:
+    if not SNAPSHOT_FILE.exists():
+        return {}
     try:
-        with open("fundamentals_snapshot.json", "r", encoding="utf-8") as f:
+        with open(SNAPSHOT_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-            return data if isinstance(data, dict) else {}
+        if not isinstance(data, dict):
+            return {}
+        # Support both new {"_meta": ..., "tickers": {...}} and legacy flat dict
+        return data.get("tickers", data)
     except Exception:
         return {}
 
@@ -68,7 +80,7 @@ def clean(v):
         return None
 
 
-def get_ticker_cik_map():
+def get_ticker_cik_map() -> dict:
     r = requests.get("https://www.sec.gov/files/company_tickers.json", headers=SEC_HEADERS, timeout=25)
     r.raise_for_status()
     raw = r.json()
@@ -81,33 +93,40 @@ def get_ticker_cik_map():
     return mapping
 
 
-def latest_series(facts_us_gaap, tags):
+def latest_series(facts_us_gaap: dict, tags: list[str], prefer_annual: bool = True) -> list[dict]:
     for tag in tags:
         node = facts_us_gaap.get(tag)
         if not node:
             continue
         units = node.get("units", {})
         for _, rows in units.items():
-            filtered = [x for x in rows if x.get("form") in ("10-K", "10-Q") and x.get("val") is not None]
-            if filtered:
-                filtered.sort(key=lambda x: (x.get("end", ""), x.get("filed", "")))
-                return filtered
+            annual = [x for x in rows if x.get("form") == "10-K" and x.get("val") is not None]
+            quarterly = [x for x in rows if x.get("form") == "10-Q" and x.get("val") is not None]
+            if prefer_annual and annual:
+                annual.sort(key=lambda x: (x.get("end", ""), x.get("filed", "")))
+                return annual
+            combined = annual + quarterly
+            if combined:
+                combined.sort(key=lambda x: (x.get("end", ""), x.get("filed", "")))
+                return combined
     return []
 
 
-def latest_fact(facts_us_gaap, tags):
-    series = latest_series(facts_us_gaap, tags)
+def latest_fact(facts_us_gaap: dict, tags: list[str], prefer_annual: bool = True):
+    series = latest_series(facts_us_gaap, tags, prefer_annual=prefer_annual)
     return float(series[-1]["val"]) if series else None
 
 
-def yoy_growth(facts_us_gaap, tags):
-    series = latest_series(facts_us_gaap, tags)
+def yoy_growth(facts_us_gaap: dict, tags: list[str]):
+    series = latest_series(facts_us_gaap, tags, prefer_annual=True)
     if len(series) < 2:
         return None
     latest = series[-1]
     prev_candidates = [
         x for x in series[:-1]
-        if x.get("form") == latest.get("form") and float(x["val"]) != 0
+        if x.get("form") == latest.get("form")
+        and x.get("end", "") != latest.get("end", "")
+        and float(x["val"]) != 0
     ]
     if not prev_candidates:
         return None
@@ -136,7 +155,7 @@ def fetch_google_news_score(ticker: str, max_items: int = 10):
     except Exception:
         titles = []
 
-    seen, scores = set(), []
+    seen, scores, top_headlines = set(), [], []
     for title in titles:
         cleaned = re.sub(r"\s+-\s+[^-]+$", "", title).strip()
         norm = " ".join(re.sub(r"[^a-z0-9 ]+", "", cleaned.lower()).split()[:10])
@@ -147,25 +166,61 @@ def fetch_google_news_score(ticker: str, max_items: int = 10):
         if abs(s) < 0.15:
             s *= 0.25
         scores.append(s)
+        top_headlines.append({"title": cleaned, "score": round(s, 3)})
         if len(scores) >= max_items:
             break
 
     n = len(scores)
     if n == 0:
-        return 0.0, 0.0, 0
+        return 0.0, 0.0, 0, []
     conf = float(np.clip(n / 5.0, 0.2, 1.0))
     score = float(np.clip(np.mean(scores) * conf, -1.0, 1.0))
-    return round(score, 4), round(conf, 2), n
+    top_headlines.sort(key=lambda x: abs(x["score"]), reverse=True)
+    return round(score, 4), round(conf, 2), n, top_headlines[:3]
+
+
+def append_history(today_str: str, tickers_data: dict):
+    rows = []
+    if HISTORY_FILE.exists():
+        try:
+            with open(HISTORY_FILE, "r", encoding="utf-8", newline="") as f:
+                rows = [r for r in csv.DictReader(f) if r.get("date") != today_str]
+        except Exception:
+            rows = []
+
+    for ticker, rec in tickers_data.items():
+        rows.append({
+            "date": today_str,
+            "ticker": ticker,
+            "price": rec.get("price") if rec.get("price") is not None else "",
+            "eps": rec.get("eps") if rec.get("eps") is not None else "",
+            "news_score": rec.get("news_score", 0.0),
+            "news_count": rec.get("news_count", 0),
+        })
+
+    # Keep last 90 days of history
+    dates = sorted({r["date"] for r in rows})
+    keep_dates = set(dates[-90:])
+    rows = [r for r in rows if r["date"] in keep_dates]
+
+    with open(HISTORY_FILE, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["date", "ticker", "price", "eps", "news_score", "news_count"])
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    updated_utc = now_utc.strftime("%Y-%m-%d %H:%M UTC")
+    today_str = now_utc.strftime("%Y-%m-%d")
+
     existing = load_existing()
     cik_map = get_ticker_cik_map()
-    out = {}
+    tickers_out = {}
 
     for sector, tickers in SECTOR_UNIVERSE.items():
         for ticker in tickers:
-            prev = existing.get(ticker, {})
+            prev = existing.get(ticker, {}) if isinstance(existing.get(ticker), dict) else {}
             norm = ticker.upper().replace(".", "-")
             cik = cik_map.get(norm)
 
@@ -180,6 +235,7 @@ def main():
                 "currentRatio": prev.get("currentRatio"),
                 "quickRatio": prev.get("quickRatio"),
                 "debtToEquity": prev.get("debtToEquity"),
+                "equityToAssets": prev.get("equityToAssets"),
                 "revenueGrowth": prev.get("revenueGrowth"),
                 "returnOnAssets": prev.get("returnOnAssets"),
                 "operatingMargins": prev.get("operatingMargins"),
@@ -188,7 +244,8 @@ def main():
                 "news_score": prev.get("news_score", 0.0),
                 "news_conf": prev.get("news_conf", 0.0),
                 "news_count": prev.get("news_count", 0),
-                "source": "sec_edgar+rss",
+                "top_headlines": prev.get("top_headlines", []),
+                "source": "sec_edgar_10k+rss",
             }
 
             if cik:
@@ -197,16 +254,16 @@ def main():
                     resp = requests.get(url, headers=SEC_HEADERS, timeout=25)
                     if resp.status_code == 200:
                         gaap = resp.json().get("facts", {}).get("us-gaap", {})
-                        eps = latest_fact(gaap, ["EarningsPerShareDiluted", "EarningsPerShareBasic"])
-                        assets = latest_fact(gaap, ["Assets"])
-                        liabilities = latest_fact(gaap, ["Liabilities"])
-                        equity = latest_fact(gaap, ["StockholdersEquity"])
-                        curr_assets = latest_fact(gaap, ["AssetsCurrent"])
-                        curr_liab = latest_fact(gaap, ["LiabilitiesCurrent"])
-                        inv = latest_fact(gaap, ["InventoryNet"])
-                        rev = latest_fact(gaap, ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax"])
-                        op_inc = latest_fact(gaap, ["OperatingIncomeLoss"])
-                        net_inc = latest_fact(gaap, ["NetIncomeLoss"])
+                        eps = latest_fact(gaap, ["EarningsPerShareDiluted", "EarningsPerShareBasic"], prefer_annual=True)
+                        assets = latest_fact(gaap, ["Assets"], prefer_annual=True)
+                        liabilities = latest_fact(gaap, ["Liabilities"], prefer_annual=True)
+                        equity = latest_fact(gaap, ["StockholdersEquity"], prefer_annual=True)
+                        curr_assets = latest_fact(gaap, ["AssetsCurrent"], prefer_annual=True)
+                        curr_liab = latest_fact(gaap, ["LiabilitiesCurrent"], prefer_annual=True)
+                        inv = latest_fact(gaap, ["InventoryNet"], prefer_annual=True)
+                        rev = latest_fact(gaap, ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax"], prefer_annual=True)
+                        op_inc = latest_fact(gaap, ["OperatingIncomeLoss"], prefer_annual=True)
+                        net_inc = latest_fact(gaap, ["NetIncomeLoss"], prefer_annual=True)
                         rev_growth = yoy_growth(gaap, ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax"])
 
                         if eps is not None:
@@ -217,6 +274,8 @@ def main():
                             record["quickRatio"] = clean(quick_num / curr_liab)
                         if liabilities is not None and equity and equity > 0:
                             record["debtToEquity"] = clean((liabilities / equity) * 100.0)
+                        if equity is not None and assets and assets > 0:
+                            record["equityToAssets"] = clean(equity / assets)
                         if rev_growth is not None:
                             record["revenueGrowth"] = clean(rev_growth)
                         if assets and net_inc is not None and assets > 0:
@@ -233,18 +292,30 @@ def main():
                     pass
                 time.sleep(0.15)
 
-            news_score, news_conf, news_n = fetch_google_news_score(ticker)
+            news_score, news_conf, news_n, top_headlines = fetch_google_news_score(ticker)
             if news_n > 0:
                 record["news_score"] = news_score
                 record["news_conf"] = news_conf
                 record["news_count"] = news_n
+                record["top_headlines"] = top_headlines
             time.sleep(0.20)
 
-            out[ticker] = record
+            tickers_out[ticker] = record
 
-    with open("fundamentals_snapshot.json", "w", encoding="utf-8") as f:
-        json.dump(out, f, indent=2)
-    print(f"Updated {len(out)} tickers with SEC EDGAR + Google News RSS.")
+    payload = {
+        "_meta": {
+            "updated_utc": updated_utc,
+            "ticker_count": len(tickers_out),
+            "source": "SEC EDGAR (10-K preferred) + Google News RSS",
+        },
+        "tickers": tickers_out,
+    }
+
+    with open(SNAPSHOT_FILE, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+    append_history(today_str, tickers_out)
+    print(f"Updated {len(tickers_out)} tickers at {updated_utc} and wrote history.csv.")
 
 
 if __name__ == "__main__":
