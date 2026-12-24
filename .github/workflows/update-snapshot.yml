@@ -18,14 +18,14 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install requests numpy vaderSentiment
-      - name: Update fundamentals_snapshot.json
+      - name: Update fundamentals_snapshot.json & history.csv
         env:
           SEC_USER_AGENT: "BeingNameless50StockDashboard research@example.com"
         run: python scripts/update_snapshot.py
-      - name: Commit snapshot if changed
+      - name: Commit snapshot and history if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add fundamentals_snapshot.json
+          git add fundamentals_snapshot.json history.csv
           git diff --staged --quiet || git commit -m "chore: daily SEC EDGAR + Google News RSS snapshot"
           git push
