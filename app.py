@@ -19,7 +19,7 @@ except Exception:
     Fred = None
 
 st.set_page_config(
-    page_title="CFA 50-Stock Valuation Dashboard",
+    page_title="50-Stock Valuation Dashboard",
     page_icon="📈",
     layout="wide",
 )
@@ -122,6 +122,15 @@ def _safe_float(value, default=np.nan) -> float:
 
 def _clip_sym(x: float, limit: float = 1.0) -> float:
     return float(np.clip(x, -limit, limit))
+
+
+def _csv_safe_df(df: pd.DataFrame) -> pd.DataFrame:
+    safe = df.copy()
+    for col in safe.select_dtypes(include=["object", "string"]).columns:
+        safe[col] = safe[col].apply(
+            lambda v: f" {v}" if isinstance(v, str) and v.startswith(("=", "+", "-", "@")) else v
+        )
+    return safe
 
 
 def _resolve_secret(ui_key: str, secret_name: str) -> str | None:
@@ -405,7 +414,7 @@ def compute_company_macro_beta(info: dict, sector: str) -> float:
     return round(float(np.clip(raw_beta, 0.35, 2.20)), 2)
 
 
-def compute_cfa_fundamental_score(info: dict, sector: str, pe_anchor: float) -> dict:
+def compute_fundamental_score(info: dict, sector: str, pe_anchor: float) -> dict:
     prof = SECTOR_PROFILES[sector]
 
     pe = _safe_float(info.get("forwardPE", info.get("trailingPE")))
@@ -481,7 +490,7 @@ def compute_cfa_fundamental_score(info: dict, sector: str, pe_anchor: float) -> 
         "solv_score": round(solv_score, 3),
         "eff_score": round(eff_score, 3),
         "prof_score": round(prof_score, 3),
-        "breakdown": f"{val_score:+.1f}/{liq_score:+.1f}/{solv_score:+.1f}/{eff_score:+.1f}/{prof_score:+.1f}",
+        "breakdown": f"{val_score:+.1f} | {liq_score:+.1f} | {solv_score:+.1f} | {eff_score:+.1f} | {prof_score:+.1f}",
         "eps": round(eps, 2) if not np.isnan(eps) else np.nan,
         "pb": round(pb, 2) if not np.isnan(pb) else np.nan,
         "ev_ebitda": round(ev_ebitda, 1) if not np.isnan(ev_ebitda) else np.nan,
@@ -525,7 +534,7 @@ def build_portfolio_table(
             macro_beta = compute_company_macro_beta(info_proxy, sector)
             ke_pct = round((max(rf_pct, 0.5) / 100.0 + macro_beta * erp) * 100.0, 2)
 
-            fund = compute_cfa_fundamental_score(info_proxy, sector, pe_anchor)
+            fund = compute_fundamental_score(info_proxy, sector, pe_anchor)
 
             if fetch_news and not snapshot_only:
                 news_score, news_conf, news_n = score_news_rss(ticker)
@@ -710,7 +719,7 @@ def render_graph_4(drivers_top10: pd.DataFrame, drivers_top2: pd.DataFrame):
 # UI & LAYOUT
 # -------------------------------------------------------------
 meta, _ = load_snapshot_bundle()
-st.title("CFA 50-Stock Valuation & Macro Dashboard")
+st.title("50-Stock Valuation & Macro Dashboard")
 updated_label = meta.get("updated_utc", "Not yet stamped (run GitHub Action)")
 st.caption(f"Snapshot updated: **{updated_label}** • Source: SEC EDGAR (10-K preferred) + Google News RSS • FRED Macro")
 
@@ -777,8 +786,8 @@ st.dataframe(
 
 st.download_button(
     "Download Filtered Table as CSV",
-    data=df_view.to_csv(index=False).encode("utf-8"),
-    file_name="cfa_50_stocks.csv",
+    data=_csv_safe_df(df_view).to_csv(index=False).encode("utf-8"),
+    file_name="50_stocks_valuation.csv",
     mime="text/csv",
 )
 
@@ -786,7 +795,26 @@ st.download_button(
 # SINGLE-TICKER DEEP DIVE & HISTORICAL TREND
 # -------------------------------------------------------------
 st.subheader("Single-Ticker Deep Dive & Score Trend")
-inspect_ticker = st.selectbox("Inspect Stock", options=sorted(df_final["Ticker"].tolist()))
+all_tickers = sorted(df_final["Ticker"].tolist())
+pick_col, search_col = st.columns([1, 1])
+
+with pick_col:
+    selected_dropdown = st.selectbox("Scroll / Select Stock", options=all_tickers)
+with search_col:
+    search_query = st.text_input("Search Ticker", placeholder="Type ticker e.g. NVDA, AAPL, JPM...")
+
+inspect_ticker = selected_dropdown
+if search_query and search_query.strip():
+    q = search_query.strip().upper()
+    exact = [t for t in all_tickers if t.upper() == q]
+    matches = exact or [t for t in all_tickers if q in t.upper()]
+    if matches:
+        inspect_ticker = matches[0]
+        if len(matches) > 1:
+            st.caption(f"Showing **{inspect_ticker}** (matches: {', '.join(matches)})")
+    else:
+        st.caption(f"No ticker matched '{q}', showing **{inspect_ticker}**.")
+
 det = ticker_details.get(inspect_ticker, {})
 
 d_left, d_right = st.columns([1.2, 1])
@@ -799,7 +827,7 @@ with d_left:
         ax_p.barh(p_df["Pillar"], p_df["Score"], color=colors)
         ax_p.axvline(0, color="white", linewidth=1)
         ax_p.set_xlim(-1.05, 1.05)
-        ax_p.set_title(f"{inspect_ticker} — CFA 5-Pillar Breakdown ({det.get('sector', '')})", fontweight="bold")
+        ax_p.set_title(f"{inspect_ticker} — 5-Pillar Breakdown ({det.get('sector', '')})", fontweight="bold")
         for i, v in enumerate(p_df["Score"]):
             ax_p.text(v + (0.03 if v >= 0 else -0.03), i, f"{v:+.2f}", va="center",
                       ha="left" if v >= 0 else "right", fontsize=9, fontweight="bold")
