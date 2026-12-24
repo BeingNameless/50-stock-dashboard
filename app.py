@@ -28,11 +28,13 @@ sns.set_theme(style="darkgrid")
 
 FMP_BASE = "https://financialmodelingprep.com/stable"
 SNAPSHOT_PATH = Path(__file__).with_name("fundamentals_snapshot.json")
+HISTORY_PATH = Path(__file__).with_name("history.csv")
 
 RATIO_KEYS = (
     "currentRatio",
     "quickRatio",
     "debtToEquity",
+    "equityToAssets",
     "revenueGrowth",
     "returnOnAssets",
     "operatingMargins",
@@ -163,20 +165,38 @@ def _fmp_get(endpoint: str, symbol: str, api_key: str) -> dict:
 
 
 @st.cache_data(show_spinner=False)
-def load_fundamentals_snapshot() -> dict:
+def load_snapshot_bundle() -> tuple[dict, dict]:
     if not SNAPSHOT_PATH.exists():
-        return {}
+        return {}, {}
     try:
         with open(SNAPSHOT_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
-        return data if isinstance(data, dict) else {}
+        if not isinstance(data, dict):
+            return {}, {}
+        if "tickers" in data and isinstance(data["tickers"], dict):
+            return data.get("_meta", {}), data["tickers"]
+        return {}, data
     except Exception:
-        return {}
+        return {}, {}
+
+
+@st.cache_data(show_spinner=False)
+def load_history_df() -> pd.DataFrame:
+    if not HISTORY_PATH.exists():
+        return pd.DataFrame()
+    try:
+        df = pd.read_csv(HISTORY_PATH)
+        if "date" in df.columns:
+            df["date"] = pd.to_datetime(df["date"], errors="coerce")
+        return df.dropna(subset=["date"])
+    except Exception:
+        return pd.DataFrame()
 
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None, snapshot_only: bool = True) -> dict:
-    snap = load_fundamentals_snapshot().get(ticker, {})
+    _, tickers_map = load_snapshot_bundle()
+    snap = tickers_map.get(ticker, {})
     record = {
         "ticker": ticker,
         "price": _safe_float(snap.get("price")),
@@ -189,6 +209,7 @@ def fetch_ticker_fundamentals(ticker: str, fmp_key: str | None, snapshot_only: b
         "news_score": _safe_float(snap.get("news_score"), 0.0),
         "news_conf": _safe_float(snap.get("news_conf"), 0.0),
         "news_count": int(_safe_float(snap.get("news_count"), 0.0)),
+        "top_headlines": snap.get("top_headlines", []),
         "source": snap.get("source", "snapshot") if snap else "none",
     }
     for key in RATIO_KEYS:
@@ -413,12 +434,17 @@ def compute_cfa_fundamental_score(info: dict, sector: str, pe_anchor: float) -> 
         liq_terms.append(_clip_sym((quick_ratio - 0.9) / 1.0))
     liq_score = float(np.mean(liq_terms)) if liq_terms else (0.0 if sector == "Financials" else -0.1)
 
-    dte = _safe_float(info.get("debtToEquity"))
+    # Financials use Equity-to-Assets capital ratio instead of D/E
     solv_score = 0.0
-    if not np.isnan(dte) and dte >= 0:
-        dte_norm = dte / 100.0 if dte > 10 else dte
-        anchor_dte = 2.5 if sector == "Financials" else 1.0
-        solv_score = _clip_sym((anchor_dte - dte_norm) / anchor_dte)
+    if sector == "Financials":
+        eq_assets = _safe_float(info.get("equityToAssets"))
+        if not np.isnan(eq_assets) and eq_assets >= 0:
+            solv_score = _clip_sym((eq_assets - 0.10) / 0.10)
+    else:
+        dte = _safe_float(info.get("debtToEquity"))
+        if not np.isnan(dte) and dte >= 0:
+            dte_norm = dte / 100.0 if dte > 10 else dte
+            solv_score = _clip_sym((1.0 - dte_norm) / 1.0)
 
     rev_growth = _safe_float(info.get("revenueGrowth"), 0.0)
     roa = _safe_float(info.get("returnOnAssets"))
@@ -450,6 +476,11 @@ def compute_cfa_fundamental_score(info: dict, sector: str, pe_anchor: float) -> 
 
     return {
         "fund_score": round(fund_score, 3),
+        "val_score": round(val_score, 3),
+        "liq_score": round(liq_score, 3),
+        "solv_score": round(solv_score, 3),
+        "eff_score": round(eff_score, 3),
+        "prof_score": round(prof_score, 3),
         "breakdown": f"{val_score:+.1f}/{liq_score:+.1f}/{solv_score:+.1f}/{eff_score:+.1f}/{prof_score:+.1f}",
         "eps": round(eps, 2) if not np.isnan(eps) else np.nan,
         "pb": round(pb, 2) if not np.isnan(pb) else np.nan,
@@ -464,9 +495,10 @@ def build_portfolio_table(
     fmp_key: str | None = None,
     snapshot_only: bool = True,
     fetch_news: bool = False,
-) -> pd.DataFrame:
+) -> tuple[pd.DataFrame, dict]:
     rf_pct = macro.get("rate_level_pct", 4.25)
     rows = []
+    details = {}
 
     for sector, tickers in SECTOR_UNIVERSE.items():
         prof = SECTOR_PROFILES[sector]
@@ -534,6 +566,20 @@ def build_portfolio_table(
             implied_fv = round(price * (1.0 + composite * cap / 100.0), 2) if price > 0 else 0.0
             upside_pct = round(((implied_fv / price) - 1.0) * 100.0, 2) if price > 0 else 0.0
 
+            details[ticker] = {
+                "pillars": {
+                    "Valuation": fund["val_score"],
+                    "Liquidity": fund["liq_score"],
+                    "Solvency": fund["solv_score"],
+                    "Efficiency": fund["eff_score"],
+                    "Profitability": fund["prof_score"],
+                },
+                "top_headlines": rec.get("top_headlines", []),
+                "sector": sector,
+                "upside_pct": upside_pct,
+                "news_score": round(news_score, 3),
+            }
+
             rows.append({
                 "Sector": sector,
                 "Ticker": ticker,
@@ -555,11 +601,12 @@ def build_portfolio_table(
                 "Ke (%)": ke_pct,
             })
 
-    return (
+    df_out = (
         pd.DataFrame(rows)
         .sort_values(["Sector", "Upside/Downside (%)"], ascending=[True, False])
         .reset_index(drop=True)
     )
+    return df_out, details
 
 
 # -------------------------------------------------------------
@@ -662,7 +709,10 @@ def render_graph_4(drivers_top10: pd.DataFrame, drivers_top2: pd.DataFrame):
 # -------------------------------------------------------------
 # UI & LAYOUT
 # -------------------------------------------------------------
+meta, _ = load_snapshot_bundle()
 st.title("CFA 50-Stock Valuation & Macro Dashboard")
+updated_label = meta.get("updated_utc", "Not yet stamped (run GitHub Action)")
+st.caption(f"Snapshot updated: **{updated_label}** • Source: SEC EDGAR (10-K preferred) + Google News RSS • FRED Macro")
 
 with st.sidebar:
     st.header("Controls")
@@ -693,16 +743,13 @@ fmp_key = _resolve_fmp_key(fmp_input)
 
 with st.spinner("Fetching FRED macro regime & 50-stock valuations..."):
     macro_regime = fetch_macro_regime(fred_key)
-    df_final = build_portfolio_table(
+    df_final, ticker_details = build_portfolio_table(
         macro_regime,
         erp=erp,
         fmp_key=fmp_key,
         snapshot_only=snapshot_only,
         fetch_news=fetch_news,
     )
-
-if snapshot_only and not SNAPSHOT_PATH.exists():
-    st.warning("`fundamentals_snapshot.json` was not found in the repo. Run the GitHub Action once first.")
 
 m1, m2, m3, m4, m5 = st.columns(5)
 m1.metric("Macro Score", f"{macro_regime['macro_score']:+.3f}", macro_regime["source"].upper())
@@ -727,6 +774,56 @@ st.dataframe(
     width="stretch",
     height=520,
 )
+
+st.download_button(
+    "Download Filtered Table as CSV",
+    data=df_view.to_csv(index=False).encode("utf-8"),
+    file_name="cfa_50_stocks.csv",
+    mime="text/csv",
+)
+
+# -------------------------------------------------------------
+# SINGLE-TICKER DEEP DIVE & HISTORICAL TREND
+# -------------------------------------------------------------
+st.subheader("Single-Ticker Deep Dive & Score Trend")
+inspect_ticker = st.selectbox("Inspect Stock", options=sorted(df_final["Ticker"].tolist()))
+det = ticker_details.get(inspect_ticker, {})
+
+d_left, d_right = st.columns([1.2, 1])
+with d_left:
+    pillars = det.get("pillars", {})
+    if pillars:
+        p_df = pd.DataFrame({"Pillar": list(pillars.keys()), "Score": list(pillars.values())})
+        fig_p, ax_p = plt.subplots(figsize=(7, 3.6), dpi=100)
+        colors = ["#2ecc71" if v >= 0 else "#e74c3c" for v in p_df["Score"]]
+        ax_p.barh(p_df["Pillar"], p_df["Score"], color=colors)
+        ax_p.axvline(0, color="white", linewidth=1)
+        ax_p.set_xlim(-1.05, 1.05)
+        ax_p.set_title(f"{inspect_ticker} — CFA 5-Pillar Breakdown ({det.get('sector', '')})", fontweight="bold")
+        for i, v in enumerate(p_df["Score"]):
+            ax_p.text(v + (0.03 if v >= 0 else -0.03), i, f"{v:+.2f}", va="center",
+                      ha="left" if v >= 0 else "right", fontsize=9, fontweight="bold")
+        plt.tight_layout()
+        st.pyplot(fig_p, width="stretch")
+        plt.close(fig_p)
+
+with d_right:
+    st.markdown(f"**Top Headlines ({inspect_ticker})** • News Score: `{det.get('news_score', 0.0):+.3f}`")
+    headlines = det.get("top_headlines", [])
+    if headlines:
+        for h in headlines:
+            st.markdown(f"- `{h.get('score', 0.0):+.3f}` — {h.get('title', '')}")
+    else:
+        st.info("Headlines will appear after the next GitHub Action run.")
+
+    hist_df = load_history_df()
+    if not hist_df.empty and "ticker" in hist_df.columns:
+        t_hist = hist_df[hist_df["ticker"] == inspect_ticker].sort_values("date")
+        if len(t_hist) >= 2:
+            st.markdown("**Historical News Sentiment Trend**")
+            st.line_chart(t_hist.set_index("date")["news_score"], height=160)
+        else:
+            st.caption("Trend chart activates after 2+ daily GitHub Action snapshots.")
 
 st.subheader("Interactive Graph Dashboard")
 if "active_graph" not in st.session_state:
