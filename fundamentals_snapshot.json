@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "updated_utc": "2027-01-01 03:03 UTC",
+    "updated_utc": "2027-01-02 02:50 UTC",
     "ticker_count": 50,
     "source": "SEC EDGAR (10-K preferred) + Google News RSS"
   },
@@ -22,21 +22,21 @@
       "operatingMargins": 2.5129,
       "returnOnEquity": 1.1792,
       "profitMargins": 2.1014,
-      "news_score": 0.0376,
+      "news_score": 0.0532,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
-        {
-          "title": "Jim Cramer Says Apple's 2016 Selloff Shows the Danger of Confusing a Falling Stock With a Failing Business",
-          "score": -0.848
-        },
         {
           "title": "Apple stock closes 2026 up 24%, continues longest positive streak since 2014",
           "score": 0.557
         },
         {
-          "title": "Alphabet vs. Apple: Which AI Stock Is the Better Buy for 2027 and Beyond?",
-          "score": 0.44
+          "title": "Apple Stock Is Beating the S&P 500 by 12 Points Since Tim Cook Stepped Down",
+          "score": -0.459
+        },
+        {
+          "title": "Apple Stock Is Treading Water - But This AAPL Play Has Made Serious Money",
+          "score": 0.392
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -58,21 +58,21 @@
       "operatingMargins": 9.6787,
       "returnOnEquity": 0.3023,
       "profitMargins": 8.339,
-      "news_score": -0.0523,
+      "news_score": 0.1532,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Why Rates Are The Wrong Guide To Microsoft Stock",
-          "score": -0.477
+          "title": "Microsoft Stock And Other Cash Rich Tech Names For Higher Rates",
+          "score": 0.557
         },
         {
           "title": "This ETF Makes It Easy to Be Patient With Microsoft Stock",
           "score": 0.44
         },
         {
-          "title": "$10,000 in Microsoft Stock vs. $10,000 in Amazon: Which Could Be Worth More by 2030?",
-          "score": 0.382
+          "title": "Microsoft: The AI Payoff Is Starting To Show (Rating Upgrade)",
+          "score": 0.402
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -94,21 +94,21 @@
       "operatingMargins": 0.6038,
       "returnOnEquity": 0.7633,
       "profitMargins": 0.556,
-      "news_score": 0.0123,
+      "news_score": -0.0394,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Nvidia lost the stock market crown. History says that usually ends in a rebound: Chart of the Day",
+          "title": "Nvidia stock was once the tech world's darling. Now it might do something it has never done.",
+          "score": 0.586
+        },
+        {
+          "title": "Cathie Wood dumped Nvidia stock for $1 billion tech bet in 2026",
+          "score": -0.402
+        },
+        {
+          "title": "Prediction: Nvidia Will Cut Forward Guidance Within the First Few Months of 2027",
           "score": -0.318
-        },
-        {
-          "title": "Prediction: Nvidia Stock Will Be Worth This Much by Year-End 2027",
-          "score": 0.226
-        },
-        {
-          "title": "Prediction: This Is What a $5,000 Investment in Nvidia Right Now Could Be Worth by the End of 2027 in a Best-Case and Worst-Case Scenario",
-          "score": 0.226
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -130,21 +130,21 @@
       "operatingMargins": 10.0555,
       "returnOnEquity": 0.2364,
       "profitMargins": 1.0828,
-      "news_score": 0.1135,
+      "news_score": -0.0238,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "AVGO Stock Back Above $400: Erste Upgrade and a $0.72 Dividend Paid December 31",
-          "score": 0.586
+          "title": "Michael Burry Declares Broadcom a \u2018Natural Winner\u2019 Amid Nvidia Woes. What This Means for AVGO Stock.",
+          "score": -0.44
         },
         {
-          "title": "Should You Buy Broadcom Stock After It Reportedly Agreed to Lend Oracle Up to $15.7 Billion?",
-          "score": 0.273
+          "title": "Institutions Expect Nvidia Stock to Double by 2027, Broadcom Is Top Complementary Investment Choice",
+          "score": 0.202
         },
         {
-          "title": "Prediction: A $10,000 Investment in Broadcom Stock Will Be Worth This Much by Year-End 2027",
-          "score": 0.226
+          "title": "President Trump's Portfolio Sells Broadcom Stock and Buys an AI Stock That Could Soar More Than 60%",
+          "score": 0.0
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -166,7 +166,7 @@
       "operatingMargins": 0.3059,
       "returnOnEquity": 0.402,
       "profitMargins": 0.2537,
-      "news_score": -0.1805,
+      "news_score": -0.1364,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -202,21 +202,21 @@
       "operatingMargins": 1.1965,
       "returnOnEquity": 0.2638,
       "profitMargins": 1.0329,
-      "news_score": 0.2176,
+      "news_score": 0.1031,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Here Are The 5 Best Dow Jones Stocks Of 2026",
-          "score": 0.637
-        },
-        {
-          "title": "Best Momentum Stocks to Buy for December 31st",
-          "score": 0.637
+          "title": "Cisco Stock Rose 42%. Is It Dearer Than Nvidia?",
+          "score": 0.44
         },
         {
           "title": "Cisco Stock Finally Beat Its Dot-Com Peak\u2026 Sort Of",
           "score": 0.382
+        },
+        {
+          "title": "Cisco Earns Top Dow Stock of 2026 Status, By Far",
+          "score": 0.202
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -238,21 +238,21 @@
       "operatingMargins": 0.3663,
       "returnOnEquity": 0.6134,
       "profitMargins": 0.3,
-      "news_score": 0.1089,
+      "news_score": 0.0104,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
-        {
-          "title": "Adobe Stock Has a Second Chance to Win Back Wall Street",
-          "score": 0.7
-        },
         {
           "title": "Adobe: The AI Disruption Is Real (Triple Rating Downgrade) (NASDAQ:ADBE)",
           "score": -0.66
         },
         {
-          "title": "JP Morgan 2027 Preview: AbbVie Looks to Turn Its Rebuild Into Growth",
-          "score": 0.629
+          "title": "Is Adobe Stock a Value Trap After Losing About 40% in 2026?",
+          "score": -0.361
+        },
+        {
+          "title": "Adobe Systems (ADBE) is a Top-Ranked Value Stock: Should You Buy?",
+          "score": 0.34
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -274,7 +274,7 @@
       "operatingMargins": 3.6317,
       "returnOnEquity": 0.1261,
       "profitMargins": 3.2507,
-      "news_score": -0.0289,
+      "news_score": 0.1066,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -283,8 +283,8 @@
           "score": 0.743
         },
         {
-          "title": "Salesforce Isn\u2019t Worried About AI Disruption. The Market Still Is.",
-          "score": -0.572
+          "title": "Why Salesforce Stock\u2019s Worst May Not Be Over",
+          "score": -0.625
         },
         {
           "title": "Salesforce stock sinks 10% on weak earnings and revenue forecast",
@@ -310,10 +310,14 @@
       "operatingMargins": 2.3321,
       "returnOnEquity": 0.0688,
       "profitMargins": 2.7367,
-      "news_score": 0.1044,
+      "news_score": 0.0908,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
+        {
+          "title": "AMD Stock Is Up 125% in 2026, and a New AI Agent Test Hands It Another Win Over Intel",
+          "score": 0.586
+        },
         {
           "title": "AMD Stock Has Beaten Nvidia Stock This Year. Can It Crush Its Rival Once Again in 2027?",
           "score": -0.527
@@ -321,10 +325,6 @@
         {
           "title": "AMD vs. Nvidia: Here's the Deciding Factor on Which Is the Better Buy for 2027",
           "score": 0.44
-        },
-        {
-          "title": "Dear AMD Stock Fans, Mark Your Calendars for January 1",
-          "score": 0.382
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -346,12 +346,12 @@
       "operatingMargins": 0.2008,
       "returnOnEquity": 2.7761,
       "profitMargins": 0.316,
-      "news_score": 0.0948,
+      "news_score": 0.0717,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Qualcomm vs. Western Digital: Which Technology Stock Is a Better Buy for 2027?",
+          "title": "Qualcomm vs. Taiwan Semiconductor Manufacturing: Which Chip Stock Is a Better Buy for 2027?",
           "score": 0.44
         },
         {
@@ -382,7 +382,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.7778,
       "profitMargins": null,
-      "news_score": 0.1992,
+      "news_score": 0.2489,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -391,12 +391,12 @@
           "score": 0.625
         },
         {
-          "title": "JP Morgan 2027 Preview: Can Eli Lilly Extend Its Lead?",
-          "score": 0.499
+          "title": "Ten Winning Years in a Row Have Turned $1,000 in Eli Lilly Into More Than $18,000",
+          "score": 0.527
         },
         {
-          "title": "Lilly\u2019s new year gift: $100 discount for new or returning Zepbound users",
-          "score": 0.44
+          "title": "Eli Lilly Is Near a Record High. Novo Nordisk Is Down 70%. Here's My Honest Take on Both",
+          "score": 0.511
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -418,14 +418,10 @@
       "operatingMargins": 0.0424,
       "returnOnEquity": 0.3715,
       "profitMargins": 0.0269,
-      "news_score": 0.0882,
+      "news_score": 0.0613,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
-        {
-          "title": "UnitedHealth Group (UNH) Stock Gets Fair Value Trim After Guidance And Medicare Update",
-          "score": 0.542
-        },
         {
           "title": "UnitedHealth Tries To Crash Buyout Of This Surgical Firm",
           "score": -0.402
@@ -433,6 +429,10 @@
         {
           "title": "UnitedHealth And Surgery Partners: The Surgery That May Heal UnitedHealth (Upgrade) (UNH)",
           "score": 0.402
+        },
+        {
+          "title": "UnitedHealth Stock in Focus as Company Makes $30-Per-Share Play for Surgery Partners",
+          "score": 0.34
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -454,7 +454,7 @@
       "operatingMargins": 1.1691,
       "returnOnEquity": 0.3288,
       "profitMargins": 1.4515,
-      "news_score": 0.1947,
+      "news_score": 0.1588,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -490,7 +490,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.347,
       "profitMargins": null,
-      "news_score": -0.0168,
+      "news_score": -0.0548,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -526,7 +526,7 @@
       "operatingMargins": 0.9071,
       "returnOnEquity": null,
       "profitMargins": 0.1093,
-      "news_score": 0.2399,
+      "news_score": 0.1959,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -539,7 +539,7 @@
           "score": 0.527
         },
         {
-          "title": "My Top 3 Dividend Stocks to Buy for 2027 and Hold Forever",
+          "title": "AbbVie vs. Bristol Myers Squibb: Which Pharma Giant's Stock Is a Better Buy for 2027?",
           "score": 0.44
         }
       ],
@@ -562,7 +562,7 @@
       "operatingMargins": 1.281,
       "returnOnEquity": 0.1255,
       "profitMargins": 1.1086,
-      "news_score": 0.1843,
+      "news_score": 0.1048,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -571,12 +571,12 @@
           "score": 0.402
         },
         {
-          "title": "Shapiro Administration Highlights the Need for Funding to Grow Pennsylvania\u2019s Innovation Economy During Visit to Thermo Fisher Scientific in Dauphin County",
+          "title": "Thermo Fisher (TMO) Stock May Trade At A Premium On Clinical Trial Growth News",
           "score": 0.382
         },
         {
-          "title": "Thermo Fisher (TMO) Stock May Trade At A Premium On Clinical Trial Growth News",
-          "score": 0.382
+          "title": "Should Clinical Trial Expansion Require Action From Thermo Fisher Scientific Stock Investors?",
+          "score": 0.296
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -598,21 +598,21 @@
       "operatingMargins": 0.3571,
       "returnOnEquity": 0.8906,
       "profitMargins": 0.3033,
-      "news_score": 0.1107,
+      "news_score": 0.0881,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
-        {
-          "title": "Amgen vs. Bristol Myers Squibb: Which Drugmaker Stock Is a Better Buy for 2027?",
-          "score": 0.44
-        },
         {
           "title": "Amgen vs. Eli Lilly: Which Pharmaceutical Stock Is a Better Buy for 2027?",
           "score": 0.44
         },
         {
-          "title": "If You Invested $1000 in Amgen a Decade Ago, This is How Much It'd Be Worth Now",
-          "score": 0.226
+          "title": "Amgen vs. Bristol Myers Squibb: Which Drugmaker Stock Is a Better Buy for 2027?",
+          "score": 0.44
+        },
+        {
+          "title": "AMGN 261231 440.00P (AMGN261231P440000) Stock Options Chain | Quotes & News",
+          "score": 0.0
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -634,7 +634,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.0899,
       "profitMargins": null,
-      "news_score": 0.1151,
+      "news_score": 0.1595,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -643,12 +643,12 @@
           "score": -0.67
         },
         {
-          "title": "Is Pfizer's Dividend Safe in 2027?",
-          "score": 0.612
+          "title": "Pfizer Stock Falls 5%. Is The 6.4% Dividend Safer Than In 2009?",
+          "score": 0.599
         },
         {
-          "title": "JP Morgan 2027 Preview: What Path Will Pfizer Take?",
-          "score": 0.368
+          "title": "Pfizer (PFE) Stock Fair Value Edges Higher After Split Analyst Views",
+          "score": 0.572
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -670,7 +670,7 @@
       "operatingMargins": 0.2927,
       "returnOnEquity": 0.1602,
       "profitMargins": 0.2838,
-      "news_score": 0.0578,
+      "news_score": 0.1024,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -683,8 +683,8 @@
           "score": -0.402
         },
         {
-          "title": "ISRG Faces ASC Competition: Can Its Ecosystem Protect Market Leadership?",
-          "score": 0.382
+          "title": "Hims & Hers Health vs. Intuitive Surgical: Here's the Stock I'd Favor for 2027 and Beyond",
+          "score": 0.402
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -706,7 +706,7 @@
       "operatingMargins": 1.3505,
       "returnOnEquity": 0.3748,
       "profitMargins": 1.1467,
-      "news_score": 0.1802,
+      "news_score": 0.1886,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -719,8 +719,8 @@
           "score": 0.511
         },
         {
-          "title": "Gilead Sciences: A New Growth Engine For The HIV Powerhouse (NASDAQ:GILD)",
-          "score": 0.382
+          "title": "What Is Gilead Stock\u2019s Biggest Opportunity?",
+          "score": 0.421
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -742,21 +742,21 @@
       "operatingMargins": null,
       "returnOnEquity": 0.1574,
       "profitMargins": null,
-      "news_score": 0.2211,
+      "news_score": 0.1884,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "JP Morgan Chase & (JPM): JPMorgan notes tied to three indices, 5-year term, principal protected",
-          "score": 0.663
+          "title": "JPMorgan Chase (JPM) Stock Could Be 40% Below Fair Value After Fed Capital Relief",
+          "score": 0.778
         },
         {
           "title": "Bank Stocks Are Getting Battered\u2014and That\u2019s a Bad Omen for the Market in 2027",
           "score": -0.542
         },
         {
-          "title": "Could Credit Card Rate Cap Derail JPMorgan's NII Growth?",
-          "score": 0.459
+          "title": "JPM vs. BAC: Which Banking Giant is Likely to Outperform in 2027?",
+          "score": 0.421
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -778,7 +778,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.1006,
       "profitMargins": null,
-      "news_score": 0.1987,
+      "news_score": 0.1293,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -791,8 +791,8 @@
           "score": 0.572
         },
         {
-          "title": "Bank of America says \u2018I play it safe and own the index\u2019 may not work forever \u2014 what\u2019s threatening the S&P 500 play",
-          "score": 0.511
+          "title": "Bank of America vs. JPMorgan Chase: Which Bank Stock Is a Better Buy for 2027?",
+          "score": 0.44
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -814,7 +814,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.1178,
       "profitMargins": null,
-      "news_score": 0.4176,
+      "news_score": 0.4128,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -850,7 +850,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.151,
       "profitMargins": null,
-      "news_score": 0.1367,
+      "news_score": 0.1147,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -859,8 +859,8 @@
           "score": 0.751
         },
         {
-          "title": "If Starship Launches Every 5 Days Like Morgan Stanley Predicts, Here's What a $10,000 Investment in SpaceX Could Be Worth by 2030",
-          "score": 0.527
+          "title": "Morgan Stanley Series A Now Offers Increased Yields And Higher Coupon Potential (Rating Upgrade)",
+          "score": 0.586
         },
         {
           "title": "How Hard Would A Crash Hit Morgan Stanley Stock?",
@@ -886,7 +886,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.1374,
       "profitMargins": null,
-      "news_score": -0.1609,
+      "news_score": -0.0113,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -895,12 +895,12 @@
           "score": -0.625
         },
         {
-          "title": "Goldman Sachs: The Next Rerating Needs A New Catalyst (Rating Downgrade) (GS)",
-          "score": -0.44
+          "title": "US Stocks Are Predicted to Extend Their Historic Rally as Gains Moderate",
+          "score": 0.477
         },
         {
-          "title": "Robinhood stock falls as Goldman Sachs cuts Q4 earnings estimates",
-          "score": -0.296
+          "title": "Goldman Sachs: The Next Rerating Needs A New Catalyst (Rating Downgrade) (GS)",
+          "score": -0.44
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -922,7 +922,7 @@
       "operatingMargins": 0.0541,
       "returnOnEquity": 0.0933,
       "profitMargins": 0.1803,
-      "news_score": 0.1294,
+      "news_score": 0.1753,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -935,8 +935,8 @@
           "score": 0.527
         },
         {
-          "title": "Berkshire Is Beating the S&P 500 by 23 Points Since September",
-          "score": -0.459
+          "title": "Berkshire Hathaway Stock Beat Its Wannabes in 2026. Don\u2019t Bet Against It in 2027.",
+          "score": 0.382
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -958,7 +958,7 @@
       "operatingMargins": 0.1021,
       "returnOnEquity": 0.3236,
       "profitMargins": 0.3894,
-      "news_score": 0.1799,
+      "news_score": 0.1527,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -971,8 +971,8 @@
           "score": 0.743
         },
         {
-          "title": "American Express (AXP) Sees a More Significant Dip Than Broader Market: Some Facts to Know",
-          "score": 0.272
+          "title": "AmEx Stock Is 22% Off Its Record at 15 Times Forward Earnings. Buy the Dip?",
+          "score": 0.0
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -994,7 +994,7 @@
       "operatingMargins": 0.5506,
       "returnOnEquity": 0.0994,
       "profitMargins": 0.434,
-      "news_score": 0.1605,
+      "news_score": 0.1265,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -1066,7 +1066,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.1791,
       "profitMargins": null,
-      "news_score": 0.1115,
+      "news_score": 0.0932,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -1075,8 +1075,8 @@
           "score": 0.511
         },
         {
-          "title": "Charles Schwab : Thinkorswim Desktop Access Restored",
-          "score": 0.34
+          "title": "Charles Schwab (SCHW): Exited Over Deposit Impact Uncertainty from Financial Agents",
+          "score": -0.34
         },
         {
           "title": "Charles Schwab Corp. stock outperforms competitors despite losses on the day",
@@ -1102,21 +1102,21 @@
       "operatingMargins": 0.1116,
       "returnOnEquity": 0.1889,
       "profitMargins": 0.1083,
-      "news_score": 0.1706,
+      "news_score": 0.1625,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
+        {
+          "title": "Amazon Was the Only Hyperscaler Stock to Beat the Nasdaq-100 in 2026",
+          "score": 0.511
+        },
         {
           "title": "Amazon shares are doing something unusual",
           "score": 0.44
         },
         {
-          "title": "Amazon stock crushes Microsoft, Alphabet, Meta, and Oracle in 2026 as AWS fuels its AI comeback",
-          "score": -0.296
-        },
-        {
-          "title": "Why Should Amazon Stock Holders Watch This Number?",
-          "score": 0.268
+          "title": "AMZN Stock Alert: What to Know as Claude Forecasts Amazon Layoffs in 2027",
+          "score": 0.44
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1138,21 +1138,21 @@
       "operatingMargins": 0.0459,
       "returnOnEquity": 0.0462,
       "profitMargins": 0.04,
-      "news_score": 0.0478,
+      "news_score": -0.036,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "'The Relationship With Anthropic Is Very Positive,' Says Elon Musk After Tesla Signed a Long-Term Deal. Tesla Stock Is Down 14% in 2026",
-          "score": 0.598
+          "title": "Tesla Stock Had Its Worst Year Since 2022, Despite Growing Sales. Why?",
+          "score": -0.683
         },
         {
-          "title": "Tesla stock suffers second-worst annual decline of all time",
-          "score": -0.477
+          "title": "Is a $29,990 Cybercab a Better Investment Than $29,990 of Tesla Stock?",
+          "score": 0.44
         },
         {
-          "title": "Dow Jones Futures: Stock Market Breaks Key Levels; Meta, SpaceX, Amazon, Tesla Near Buy Points To Start 2027",
-          "score": 0.178
+          "title": "Dow Jones Futures: U.S., Israel Launch New Iran Attacks To Start 2027; Meta, SpaceX, Amazon, Tesla Near Buy Points",
+          "score": -0.296
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1174,13 +1174,13 @@
       "operatingMargins": 0.3157,
       "returnOnEquity": 1.1048,
       "profitMargins": 0.2139,
-      "news_score": 0.1747,
+      "news_score": 0.1826,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Home Depot (HD) Stock Looks Fully Valued Following Its 8% Five Year Slide",
-          "score": 0.493
+          "title": "Stock round-up (2) Royal HD, Hitachi The stock performance of Royal HD and Hitachi was reviewed. Royal HD showed a significant increase, while Hitachi maintained a stable performance. Investors are closely watching the future movements of these stocks.",
+          "score": 0.649
         },
         {
           "title": "Home Depot vs. Target: Which Stock Is a Better Buy for 2027?",
@@ -1210,21 +1210,21 @@
       "operatingMargins": 0.0177,
       "returnOnEquity": 0.2091,
       "profitMargins": 0.067,
-      "news_score": -0.1465,
+      "news_score": 0.0176,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Phil Knight Paid a College Student $35 for the Nike Swoosh in 1971 and Told Her, 'I Don't Love It.' He Says the Company Later Gave Her 500 Shares She Never Sold. After Six Splits and Nike's Worst Year This Century, They'd Be Worth About $1 Million",
-          "score": -0.656
+          "title": "Nike Tops the 2027 Dogs of the Dow. Can It Afford the Dividend?",
+          "score": 0.66
         },
         {
           "title": "Nike: Being \"More Inclusive\" Damaged The Brand (NYSE:NKE)",
           "score": -0.49
         },
         {
-          "title": "Down 49% YTD, Is Nike Stock a Discount or a Bull Trap?",
-          "score": -0.318
+          "title": "Cisco best performing Dow 30 stock of 2026, while Nike is the worst",
+          "score": 0.006
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1246,21 +1246,21 @@
       "operatingMargins": 0.461,
       "returnOnEquity": null,
       "profitMargins": 0.3185,
-      "news_score": 0.0995,
+      "news_score": 0.1748,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
+          "title": "This Stock Just Became a Dividend King \u2014 and Its Shares Are on Sale",
+          "score": 0.511
+        },
+        {
+          "title": "Hershey vs. McDonald's: Which Stock Is a Better Buy for 2027?",
+          "score": 0.44
+        },
+        {
           "title": "Is McDonald\u2019s Stock A Safe Investment?",
           "score": 0.44
-        },
-        {
-          "title": "McDonald's vs. PepsiCo: Which Iconic Consumer Stock Is a Better Buy for 2027?",
-          "score": 0.44
-        },
-        {
-          "title": "Starbucks Is About to Beat McDonald\u2019s Stock for the First Time Since 2020",
-          "score": 0.382
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1282,12 +1282,12 @@
       "operatingMargins": 0.1177,
       "returnOnEquity": null,
       "profitMargins": 0.0771,
-      "news_score": -0.2341,
+      "news_score": -0.1161,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Is Lowe\u2019s Stock Wrong For Money You Need Soon?",
+          "title": "Is Lowe's Stock Wrong For Money You Need Soon?",
           "score": -0.477
         },
         {
@@ -1295,8 +1295,8 @@
           "score": -0.428
         },
         {
-          "title": "Somnigroup Stock Hits 52-Week Low: Is It Time to Buy or Wait?",
-          "score": -0.273
+          "title": "Home Depot and Lowe's Stocks Haven't Had Back-to-Back Down Years Like This Since 2008",
+          "score": 0.361
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1318,7 +1318,7 @@
       "operatingMargins": 0.0974,
       "returnOnEquity": null,
       "profitMargins": 0.0666,
-      "news_score": 0.1748,
+      "news_score": 0.125,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -1331,8 +1331,8 @@
           "score": 0.34
         },
         {
-          "title": "Starbucks and 2 Other Restaurant Stocks That Pay Investors While They Wait for Growth",
-          "score": 0.296
+          "title": "How Far Could Starbucks Stock Fall If Profits Stall?",
+          "score": 0.273
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1354,21 +1354,21 @@
       "operatingMargins": 0.5736,
       "returnOnEquity": 0.5392,
       "profitMargins": 0.6616,
-      "news_score": 0.1002,
+      "news_score": 0.1912,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
+        {
+          "title": "TJX (TJX) Stock Looks Above Fair Value On Current Cash Flow",
+          "score": 0.572
+        },
         {
           "title": "TJX's Digital Strategy Advances: Can E-Commerce Fuel Future Growth?",
           "score": 0.382
         },
         {
-          "title": "TJX: Strong Execution, But The Stock Ran Ahead Of The Business; Sell (NYSE:TJX)",
-          "score": 0.285
-        },
-        {
-          "title": "Top Stock Reports for Pfizer, The TJX Companies & UBS",
-          "score": 0.202
+          "title": "Why TJX Companies (TJX) Is Drawing Fresh Attention",
+          "score": 0.318
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1390,7 +1390,7 @@
       "operatingMargins": 0.3279,
       "returnOnEquity": null,
       "profitMargins": 0.0107,
-      "news_score": 0.1883,
+      "news_score": 0.1882,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -1399,8 +1399,8 @@
           "score": 0.872
         },
         {
-          "title": "Michael Burry Buys This New Stock, Calls It One of the Best Businesses of Last 20 Years - Booking Holding",
-          "score": 0.637
+          "title": "Booking Holdings (BKNG) Revenue Beat Raised Interest, Is The 54% Undervaluation Case Convincing?",
+          "score": 0.807
         },
         {
           "title": "Booking Holdings (BKNG) Registers a Bigger Fall Than the Market: Important Facts to Note",
@@ -1462,7 +1462,7 @@
       "operatingMargins": 0.165,
       "returnOnEquity": null,
       "profitMargins": 0.0143,
-      "news_score": -0.1351,
+      "news_score": -0.1201,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -1471,12 +1471,12 @@
           "score": -0.735
         },
         {
-          "title": "Caterpillar Just Got a Painful Reminder of the Risks of the AI Boom",
-          "score": -0.612
+          "title": "Caterpillar vs. Honeywell Technologies: Which Stock Is a Better Buy for 2027?",
+          "score": 0.44
         },
         {
-          "title": "Blame Goldman and Caterpillar for the Dow Losing 50,000",
-          "score": -0.612
+          "title": "Did AI Project Delay Just Shift Caterpillar (CAT) Stock's Investment Narrative?",
+          "score": -0.318
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1498,7 +1498,7 @@
       "operatingMargins": 0.4991,
       "returnOnEquity": 0.466,
       "profitMargins": 0.1898,
-      "news_score": 0.1277,
+      "news_score": 0.0945,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -1507,12 +1507,12 @@
           "score": 0.649
         },
         {
-          "title": "GE has been awarded estimated $169.9M U.S. Army contract modification for T700 engine supplies",
-          "score": 0.402
+          "title": "Will Ohio Engine Expansion Change GE Stock's Narrative",
+          "score": 0.296
         },
         {
-          "title": "Prediction: GE Vernova Will Be Worth More Than GE Aerospace by 2030",
-          "score": 0.226
+          "title": "GE Aerospace stock underperforms Thursday when compared to competitors",
+          "score": 0.0
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1570,21 +1570,21 @@
       "operatingMargins": 0.8579,
       "returnOnEquity": -0.0083,
       "profitMargins": -0.0121,
-      "news_score": 0.2271,
+      "news_score": 0.099,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Honeywell (HON) Stock Looks Above Fair Value On Cash Flow",
+          "title": "Honeywell (HON) Stock Still Looks Above Fair Value On Cash Flow",
           "score": 0.572
-        },
-        {
-          "title": "Here is Why Honeywell International (HON) Has Been Subject to Short Sellers\u2019 Interest",
-          "score": 0.459
         },
         {
           "title": "Honeywell Technologies vs. Vertiv: Which Industrial Tech Stock Is a Better Buy for 2027?",
           "score": 0.44
+        },
+        {
+          "title": "Should You Be Worried About Honeywell Stock?",
+          "score": -0.296
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1642,7 +1642,7 @@
       "operatingMargins": null,
       "returnOnEquity": 0.058,
       "profitMargins": null,
-      "news_score": 0.3756,
+      "news_score": 0.2953,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
@@ -1651,12 +1651,12 @@
           "score": 0.572
         },
         {
-          "title": "John D. Rockefeller Told a Priest to 'Buy Standard Oil' When the Supreme Court Broke Up His Company. A Quarter of Exxon Mobil's Dividend Is Now More Than $4 Billion a Year. Here's What 1,000 Shares Pay a 70-Year-Old",
-          "score": 0.572
+          "title": "Exxon Mobil Stock Climbs 11% On A 9-Day Winning Streak",
+          "score": 0.527
         },
         {
-          "title": "Exxon (XOM) Stock May Be Below Fair Value After Iraq Oilfield Deals",
-          "score": 0.572
+          "title": "An 8-Day Winning Streak Has Exxon Mobil Stock Up 10%",
+          "score": 0.527
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1678,17 +1678,17 @@
       "operatingMargins": null,
       "returnOnEquity": 0.066,
       "profitMargins": null,
-      "news_score": 0.271,
+      "news_score": 0.3285,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "Here's Why Chevron (CVX) is a Strong Value Stock",
-          "score": 0.691
+          "title": "Chevron Posts Highest Revenue In Four Years On Energy Rally \u2013 CVX Stock Heads for Best Month Since October 2022",
+          "score": 0.743
         },
         {
-          "title": "Chevron CVX Stock Eases After Texas Power Plant Approval",
-          "score": 0.66
+          "title": "Here's Why Chevron (CVX) is a Strong Value Stock",
+          "score": 0.691
         },
         {
           "title": "A 9-Day Winning Streak Has Chevron Stock Up 12%",
@@ -1714,21 +1714,21 @@
       "operatingMargins": null,
       "returnOnEquity": 0.1239,
       "profitMargins": null,
-      "news_score": 0.2131,
+      "news_score": 0.2152,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
         {
-          "title": "ConocoPhillips Stock Rides An 8-Day Winning Streak To A 12% Gain",
-          "score": 0.778
+          "title": "ConocoPhillips shares snapped nine-session winning streak",
+          "score": 0.681
         },
         {
           "title": "ConocoPhillips stock outperforms competitors on strong trading day",
           "score": 0.511
         },
         {
-          "title": "Oil Rally Lifts ConocoPhillips Stock as Iran Tensions Simmer",
-          "score": -0.402
+          "title": "ConocoPhillips (COP) Stock May Be Undervalued Despite The Crude Surge",
+          "score": 0.459
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1750,21 +1750,21 @@
       "operatingMargins": 0.2143,
       "returnOnEquity": 0.1292,
       "profitMargins": 0.1108,
-      "news_score": 0.0498,
+      "news_score": 0.0613,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
-        {
-          "title": "SLB shares on track to snap nine-session winning streak",
-          "score": 0.681
-        },
         {
           "title": "SLB (SLB) Stock Sinks As Market Gains: Here's Why",
           "score": 0.34
         },
         {
-          "title": "SLB: The Market Is Missing The Bigger Picture",
-          "score": -0.296
+          "title": "How New Energy Contracts Will Impact SLB Stock (SLB)",
+          "score": 0.273
+        },
+        {
+          "title": "SLB Ltd. stock underperforms Wednesday when compared to competitors",
+          "score": 0.0
         }
       ],
       "source": "sec_edgar_10k+rss"
@@ -1786,14 +1786,10 @@
       "operatingMargins": 0.2821,
       "returnOnEquity": 0.1669,
       "profitMargins": 0.22,
-      "news_score": 0.2108,
+      "news_score": 0.1711,
       "news_conf": 1.0,
       "news_count": 10,
       "top_headlines": [
-        {
-          "title": "Can EOG's Low-Cost Operations Drive Stronger Profit Margins?",
-          "score": 0.67
-        },
         {
           "title": "Is EOG Resources (EOG) Stock Trading Below Fair Value Today?",
           "score": 0.572
@@ -1801,6 +1797,10 @@
         {
           "title": "Here's Why EOG Resources (EOG) is a Strong Momentum Stock",
           "score": 0.511
+        },
+        {
+          "title": "EOG Resources (EOG) is a Top-Ranked Value Stock: Should You Buy?",
+          "score": 0.34
         }
       ],
       "source": "sec_edgar_10k+rss"
